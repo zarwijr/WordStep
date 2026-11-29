@@ -1,0 +1,9 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <solid android:color="#FFF0F3" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/wordstep_icon_foreground" />
+</layer-list>

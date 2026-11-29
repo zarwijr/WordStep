@@ -8,6 +8,8 @@ Khung Android cho P1, dùng Jetpack Compose, Material 3 và Navigation Compose. 
 
 ## Giao diện chung
 
+[Xem đặc tả UI WordStep v1](docs/THIET_KE_UI_WORDSTEP.md).
+
 Các màn hình dùng `WordStepTheme` để lấy màu từ `MaterialTheme.colorScheme`.
 Dùng `Button` cho hành động chính màu xanh lá, `FilledTonalButton` cho hành động phụ màu hồng và `surface` cho thẻ trắng.
 Trong quiz, dùng `primaryContainer` cho phản hồi đúng, `errorContainer` cho phản hồi sai và luôn kèm nhãn chữ.
