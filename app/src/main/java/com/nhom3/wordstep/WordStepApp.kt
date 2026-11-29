@@ -1,5 +1,6 @@
 package com.nhom3.wordstep
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -42,33 +44,29 @@ internal fun WordStepApp() {
             composable("topics") {
                 Screen("Chủ đề", onBack = { nav.popBackStack() }) {
                     sampleTopics.forEach { (id, title) ->
-                        Button(onClick = { nav.navigate("words/$id") }) { Text(title) }
+                        Button(onClick = { nav.navigate(topicRoute("words", id)) }) { Text(title) }
                     }
                 }
             }
-            val learningSteps = listOf(
-                Triple("words", "Danh sách từ", "Học flashcard"),
-                Triple("flashcards", "Flashcard", "Làm quiz"),
-                Triple("quiz", "Quiz", "Mở màn hình kết quả mẫu"),
-                Triple("result", "Kết quả", "Về danh sách chủ đề"),
-            )
-            learningSteps.forEachIndexed { index, (route, title, nextLabel) ->
-                composable(
-                    "$route/{topicId}",
-                    arguments = listOf(navArgument("topicId") { type = NavType.StringType }),
-                ) { entry ->
-                    val topicId = requireNotNull(entry.arguments?.getString("topicId"))
-                    val topicTitle = sampleTopics.firstOrNull { it.first == topicId }?.second
-                    Screen(title, onBack = { nav.popBackStack() }) {
-                        if (topicTitle != null) Text(topicTitle)
-                        Text("Màn hình khung, đang chờ tích hợp chức năng.")
-                        Button(onClick = {
-                            val next = learningSteps.getOrNull(index + 1)
-                            if (next == null) nav.popBackStack("topics", inclusive = false)
-                            else nav.navigate("${next.first}/$topicId")
-                        }) { Text(nextLabel) }
-                    }
-                }
+            topicScreen("words") { topicId ->
+                LearningPlaceholder("Danh sách từ", topicId, "Học flashcard",
+                    onBack = { nav.popBackStack() },
+                    onNext = { nav.navigate(topicRoute("flashcards", topicId)) })
+            }
+            topicScreen("flashcards") { topicId ->
+                LearningPlaceholder("Flashcard", topicId, "Làm quiz",
+                    onBack = { nav.popBackStack() },
+                    onNext = { nav.navigate(topicRoute("quiz", topicId)) })
+            }
+            topicScreen("quiz") { topicId ->
+                LearningPlaceholder("Quiz", topicId, "Mở màn hình kết quả mẫu",
+                    onBack = { nav.popBackStack() },
+                    onNext = { nav.navigate(topicRoute("result", topicId)) })
+            }
+            topicScreen("result") { topicId ->
+                LearningPlaceholder("Kết quả", topicId, "Về danh sách chủ đề",
+                    onBack = { nav.popBackStack() },
+                    onNext = { nav.popBackStack("topics", inclusive = false) })
             }
             listOf("saved" to "Từ đã lưu", "progress" to "Tiến độ", "settings" to "Cài đặt nhắc học")
                 .forEach { (route, title) ->
@@ -79,6 +77,37 @@ internal fun WordStepApp() {
                     }
                 }
         }
+    }
+}
+
+private fun topicRoute(screen: String, topicId: String): String =
+    "$screen/${Uri.encode(topicId)}"
+
+private fun NavGraphBuilder.topicScreen(
+    screen: String,
+    content: @Composable (topicId: String) -> Unit,
+) {
+    composable(
+        "$screen/{topicId}",
+        arguments = listOf(navArgument("topicId") { type = NavType.StringType }),
+    ) { entry ->
+        content(requireNotNull(entry.arguments?.getString("topicId")))
+    }
+}
+
+@Composable
+private fun LearningPlaceholder(
+    title: String,
+    topicId: String,
+    nextLabel: String,
+    onBack: () -> Unit,
+    onNext: () -> Unit,
+) {
+    Screen(title, onBack) {
+        val topicTitle = sampleTopics.firstOrNull { it.first == topicId }?.second
+        if (topicTitle != null) Text(topicTitle)
+        Text("Màn hình khung, đang chờ tích hợp chức năng.")
+        Button(onClick = onNext) { Text(nextLabel) }
     }
 }
 
