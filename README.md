@@ -6,6 +6,12 @@ Khung Android cho P1, dùng Jetpack Compose, Material 3 và Navigation Compose. 
 
 [Xem hướng dẫn clone, chạy app và gửi Pull Request](docs/HUONG_DAN_GITHUB.md).
 
+## Giao diện chung
+
+Các màn hình dùng `WordStepTheme` để lấy màu từ `MaterialTheme.colorScheme`.
+Dùng `Button` cho hành động chính màu xanh lá, `FilledTonalButton` cho hành động phụ màu hồng và `surface` cho thẻ trắng.
+Trong quiz, dùng `primaryContainer` cho phản hồi đúng, `errorContainer` cho phản hồi sai và luôn kèm nhãn chữ.
+
 ## Tích hợp
 
 [Xem tài liệu bàn giao P1](docs/BAN_GIAO_P1.md).

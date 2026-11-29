@@ -4,10 +4,14 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,21 +34,33 @@ private val sampleTopics = listOf(
 @Composable
 internal fun WordStepApp() {
     val nav = rememberNavController()
-    Scaffold { insets ->
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+    ) { insets ->
         NavHost(nav, startDestination = "home", modifier = Modifier.padding(insets)) {
             composable("home") {
                 Screen("WordStep") {
                     Text("Học từ vựng tiếng Anh theo chủ đề")
                     Button(onClick = { nav.navigate("topics") }) { Text("Chọn chủ đề") }
-                    Button(onClick = { nav.navigate("saved") }) { Text("Từ đã lưu") }
-                    Button(onClick = { nav.navigate("progress") }) { Text("Tiến độ") }
-                    Button(onClick = { nav.navigate("settings") }) { Text("Cài đặt nhắc học") }
+                    FilledTonalButton(onClick = { nav.navigate("saved") }) { Text("Từ đã lưu") }
+                    FilledTonalButton(onClick = { nav.navigate("progress") }) { Text("Tiến độ") }
+                    FilledTonalButton(onClick = { nav.navigate("settings") }) { Text("Cài đặt nhắc học") }
                 }
             }
             composable("topics") {
                 Screen("Chủ đề", onBack = { nav.popBackStack() }) {
                     sampleTopics.forEach { (id, title) ->
-                        Button(onClick = { nav.navigate(topicRoute("words", id)) }) { Text(title) }
+                        Card(
+                            onClick = { nav.navigate(topicRoute("words", id)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                        ) {
+                            Text(title, modifier = Modifier.padding(16.dp))
+                        }
                     }
                 }
             }
@@ -121,7 +137,7 @@ private fun Screen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (onBack != null) Button(onClick = onBack) { Text("Quay lại") }
+        if (onBack != null) FilledTonalButton(onClick = onBack) { Text("Quay lại") }
         Text(title, style = MaterialTheme.typography.headlineMedium)
         content()
     }
