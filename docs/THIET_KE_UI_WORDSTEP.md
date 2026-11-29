@@ -13,12 +13,14 @@ WordStep dùng Material 3 trên Jetpack Compose. Nền hồng phấn `#FFF4F6`, 
 
 ## Bàn giao màn hình
 
-- **Trang chủ:** Một hành động chính “Bắt đầu học”. Từ đã lưu và Tiến độ đặt trong hai thẻ truy cập nhanh.
+- **Trang chủ:** Một hành động chính “Bắt đầu học”. Thẻ bắt đầu có hình thẻ từ. Hai thẻ chủ đề nổi bật nằm phía dưới, thanh Trang chủ / Chủ đề / Ôn tập ghim cuối màn hình. Từ đã lưu và Tiến độ nằm trong Ôn tập.
 - **Chủ đề, danh sách từ (P2):** Tiêu đề tiếng Việt rõ, kèm tiếng Anh. Nhấn thẻ chủ đề để mở từ. Thay dữ liệu mẫu bằng bộ từ dùng chung.
 - **Flashcard (P3):** Ưu tiên từ đang học. Giữ một nút có chữ để đổi mặt thẻ, hiển thị thứ tự thẻ và câu ví dụ.
-- **Quiz, kết quả (P4):** Hiện số câu, thanh tiến độ, câu hỏi và đáp án. Dùng lời phản hồi bên cạnh màu. Kết quả dựa trên lựa chọn; cho ôn lại. Bản mẫu dùng một câu mỗi chủ đề để xem giao diện. P4 nối quiz thật 5 câu.
+- **Quiz, kết quả (P4):** Hiện số câu, thanh tiến độ, câu hỏi và đáp án. Dùng lời phản hồi bên cạnh màu. Kết quả dựa trên lựa chọn; cho ôn lại. Bản mẫu có ba flashcard và một câu quiz với bốn lựa chọn mỗi chủ đề để xem giao diện. P4 nối quiz thật 5 câu.
 - **Từ đã lưu, tiến độ, nhắc học (P5–P6):** Dùng thẻ thông báo trong trạng thái rỗng, giữ lối quay về Trang chủ. Nối Room và cài đặt vào các điểm đến hiện có.
 - **Tích hợp (P1):** Giữ route và `topicId` theo tài liệu bàn giao P1. Các thành viên thay các màn hình mẫu bằng chức năng thật trong phần mình phụ trách.
+
+Ảnh mô phỏng mục 7 là tham chiếu cho bố cục năm màn hình. Bản Android dùng tiếng Việt và ba chủ đề đã chốt. Trang chủ dùng dấu sách mở ở đầu trang và giữ icon thẻ từ cho launcher.
 
 ## Kiểm tra trước demo
 
