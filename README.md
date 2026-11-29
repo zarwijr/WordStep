@@ -2,6 +2,10 @@
 
 Khung Android cho P1, dùng Jetpack Compose, Material 3 và Navigation Compose. Mở thư mục này trong Android Studio để đồng bộ Gradle. Cấu hình dựa trên Lab 9 của môn.
 
+## Bắt đầu cùng nhóm
+
+[Xem hướng dẫn clone, chạy app và gửi Pull Request](docs/HUONG_DAN_GITHUB.md).
+
 ## Tích hợp
 
 - P2 thay màn hình chủ đề và danh sách từ. Mã chủ đề tạm là `daily-life`, `school-work` và `food-drinks`.
