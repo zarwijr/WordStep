@@ -4,7 +4,9 @@ Khung Android cho P1, dùng Jetpack Compose, Material 3 và Navigation Compose. 
 
 ## Bắt đầu cùng nhóm
 
-[Xem hướng dẫn clone, chạy app và gửi Pull Request](docs/HUONG_DAN_GITHUB.md).
+[Mở hướng dẫn nhóm theo thứ tự](docs/START_HERE.md): phần việc từng người, quy ước dữ liệu, thao tác GitHub và bàn giao.
+
+[Xem hướng dẫn clone, đồng bộ nhánh, gửi Pull Request và nhận cập nhật](docs/HUONG_DAN_GITHUB.md).
 
 ## Giao diện chung
 
@@ -17,6 +19,10 @@ Trong quiz, dùng `primaryContainer` cho phản hồi đúng, `errorContainer` c
 ## Tích hợp
 
 [Xem tài liệu bàn giao P1](docs/BAN_GIAO_P1.md).
+
+[Xem quy ước code và dữ liệu dùng chung](docs/QUY_UOC_CODE_DU_LIEU.md).
+
+[Xem checklist review PR và ghép bản cuối](docs/CHECKLIST_GHEP_BAN_CUOI.md).
 
 - P2 thay màn hình chủ đề và danh sách từ. Mã chủ đề tạm là `daily-life`, `school-work` và `food-drinks`.
 - P3 thay màn hình `flashcards/{topicId}`.
