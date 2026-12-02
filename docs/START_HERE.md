@@ -4,12 +4,13 @@ Alo cả nhà, mình để hướng dẫn theo thứ tự để mọi người b
 
 ## Thứ tự đọc
 
-1. [Phân công P1–P6](PHAN_CONG_P1_P6.md) — xem tên người, phần việc, file cần làm và điều kiện hoàn thành.
-2. Mở phiếu riêng của mình trong [danh sách task P1–P6](tasks/README.md) — xem mục tiêu, file, đầu ra và cách nghiệm thu.
+1. Mở phiếu riêng của mình trong [danh sách task P1–P6](tasks/README.md) — xem đầu ra đầu tiên, deadline và cách nghiệm thu.
+2. [Lộ trình và mốc bàn giao](LO_TRINH_VA_MOC_BAN_GIAO.md) — xem cả nhóm làm gì ở từng mốc.
 3. [Quy ước code và dữ liệu](QUY_UOC_CODE_DU_LIEU.md) — xem mã chủ đề, mã từ, dữ liệu quiz và cách các màn hình nối với nhau.
 4. [Thiết kế UI WordStep](THIET_KE_UI_WORDSTEP.md) — xem màu, nút và bố cục giao diện chung.
-5. [Hướng dẫn GitHub](HUONG_DAN_GITHUB.md) — làm theo các bước clone/cập nhật, tạo commit và Pull Request.
-6. [Checklist ghép bản cuối](CHECKLIST_GHEP_BAN_CUOI.md) — dùng khi review, tích hợp và bàn giao phần đã làm.
+5. [Hướng dẫn GitHub](HUONG_DAN_GITHUB.md) — clone/cập nhật, commit và gửi Pull Request.
+6. [Checklist ghép bản cuối](CHECKLIST_GHEP_BAN_CUOI.md) — review, tích hợp và bàn giao.
+7. [Tin nhắn giao việc](TIN_NHAN_GIAO_VIEC.md) — bản soạn sẵn để Huy gửi và tag từng bạn.
 
 ## Bản đầu tiên của app
 
@@ -24,17 +25,6 @@ Luồng chính: **Trang chủ → Chủ đề → Danh sách từ → Flashcard 
 3. Mọi người đồng bộ nhánh cá nhân với `main` mới nhất theo [Hướng dẫn GitHub](HUONG_DAN_GITHUB.md). Các nhánh P2–P6 được tạo trước khi nhập các PR giao diện gần đây.
 4. Làm trong các file thuộc P của mình. Không sửa chung `WordStepApp.kt`, `MainActivity.kt`, màu giao diện hay file Gradle nếu chưa nhắn Huy.
 
-## Mốc làm việc đang dự kiến
-
-- **02–03/12:** chốt B1 gồm model/API, route và cách chạy chung project.
-- **04–07/12:** làm chức năng đầu tiên; cập nhật tiến độ ở tab Updates.
-- **07–09/12:** ghép thử một luồng học hoàn chỉnh trên chủ đề Đồ ăn và thức uống.
-- **08–12/12:** hoàn thiện phần chính của P1–P6.
-- **13–17/12:** ghép đủ ba chủ đề và hoàn thiện B2.
-- **18–21/12:** kiểm tra toàn app và sửa lỗi.
-- **22–26/12:** khóa bản demo, report, slides và video.
-- **27/12/2026, 23:59:** hạn nộp đồ án theo đề bài.
-
-Các mốc nội bộ là lịch đề xuất của nhóm. Nếu một phần có nguy cơ trễ, báo sớm để điều chỉnh thứ tự ghép.
+Trong lúc chờ chốt dữ liệu, Chương có thể soạn trước 10 từ Đồ ăn và thức uống, Huyền và Hải chuẩn bị bố cục từ màn hình mẫu, còn Tuấn Anh chuẩn bị cài đặt và các bước kiểm thử.
 
 Nếu bạn chưa clone repo hoặc gặp lỗi quyền, báo Huy tên tài khoản GitHub và ảnh thông báo lỗi. Đừng gửi mật khẩu, mã xác thực hay file `local.properties` vào nhóm.

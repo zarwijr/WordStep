@@ -19,7 +19,7 @@ Trước khi Huy merge PR, kiểm tra:
 - [ ] Mô tả PR dùng [mẫu bàn giao](MAU_BAN_GIAO_PR.md), có route, file chính và phần còn thiếu.
 - [ ] Người review theo tab Tasks đã xem; câu hỏi hoặc yêu cầu sửa đã được xử lý.
 - [ ] Thay đổi chỉ nằm trong phần việc được giao; không có mật khẩu, `local.properties`, file build, dependency không thống nhất hoặc sửa nhầm file chung.
-- [ ] Người làm đã mở app và tự xem phần của mình; Huy hoặc reviewer hiểu cách kiểm tra lại.
+- [ ] Người làm ghi cách đã xem thử. Nếu màn hình chưa nối, ghi bước kiểm tra thực tế còn chờ Huy và cập nhật sau khi ghép.
 - [ ] PR không xóa tính năng đã có và dùng đúng `topicId`, `wordId`, model chung.
 - [ ] Sau merge, chuyển `main` sang bản mới nhất và đảm bảo app vẫn mở được.
 
@@ -27,13 +27,10 @@ Nếu PR cần sửa, ghi góp ý rõ trong PR. Người làm sửa trên cùng 
 
 ## C. Thứ tự ghép đề xuất
 
-1. **P5 — model/API nền:** chốt model và cách đọc/ghi dữ liệu; nhập trước để các phần khác dùng chung.
-2. **P2 — chủ đề và từ:** đưa đủ ba chủ đề, 30 từ vào nguồn dữ liệu và hoàn thiện danh sách chủ đề/từ.
-3. **P3 — flashcard:** nhận danh sách từ của chủ đề, lật thẻ và gửi thao tác yêu thích qua callback.
-4. **P4 — quiz/kết quả:** nhận đúng bộ từ/câu hỏi, trả về điểm và mã từ sai.
-5. **P5 — Room, yêu thích, tiến độ:** nối màn hình và lưu dữ liệu thật sau khi các model/flow rõ.
-6. **P6 — nhắc học:** thêm cài đặt và thông báo cục bộ nếu luồng chính đã ổn.
-7. **P1/Huy — nối điều hướng và xử lý phần tích hợp:** thêm route vào `WordStepApp.kt`, sửa callback/dữ liệu theo thống nhất. Tạo nhánh tích hợp từ `main` và PR riêng nếu có thay đổi code.
+1. **P5 cùng P1–P4 chốt dữ liệu.** Review PR nền rồi lấy model chung vào các nhánh làm việc.
+2. **Ghép thử một chủ đề từ 07–09/12.** P2 cung cấp 10 từ Đồ ăn và thức uống và danh sách từ. P3 cung cấp flashcard, P4 cung cấp quiz và kết quả, P5 cung cấp thao tác lưu và đọc lượt quiz.
+3. **P1 nối từng màn hình khi đã có phần bàn giao,** để cả nhóm sớm thử luồng đến Kết quả và xem lại Tiến độ sau khi mở lại app. P6 hỗ trợ chạy thử và ghi lỗi. Khi có lỗi trong tính năng, chuyển cho người phụ trách. Huy xử lý phần điều hướng và kết nối.
+4. **Mở rộng ra cả ba chủ đề.** Nhập các PR hoàn thiện về danh mục 30 từ, flashcard, quiz, yêu thích và tiến độ. Ghép nhắc học khi sẵn sàng. Chạy lại checklist dưới đây trên `main`.
 
 Nếu thứ tự thực tế thay đổi, cập nhật nhóm và tab Tasks để mọi người biết phần nào đang chờ phần khác.
 

@@ -20,6 +20,14 @@ Mọi người đọc phiếu được gắn với tên mình. Tài liệu chung
 
 Các phiếu là hướng dẫn làm việc theo phân công hiện tại. Người phụ trách có thể đề xuất cách làm khác trong PR nếu vẫn đáp ứng đầu ra và đã thống nhất với Huy.
 
+## Tự thử phần của mình trước khi ghép
+
+Các màn hình mới nằm trong file riêng. Khi Huy chưa nối chúng vào `WordStepApp.kt`, chạy app từ Trang chủ vẫn sẽ thấy màn hình mẫu.
+
+- Nếu xem được bằng Compose Preview, dùng dữ liệu mẫu để rà bố cục. Với thao tác như lật thẻ, tính điểm hoặc lưu dữ liệu, chạy thử trên emulator hoặc điện thoại và ghi rõ cách mở.
+- Nếu chưa có cách mở màn hình mới trên thiết bị, gửi chữ ký hàm màn hình cho Huy và mở PR nháp. Huy và người phụ trách có thể nối màn hình trên nhánh ghép thử để cùng kiểm tra. Ghi rõ bước nào đã thử và bước nào còn chờ ghép.
+- Khi mở PR, gửi link vào nhóm kèm mã P, đầu ra đã có, cách thử và phần đang chờ ai. Dùng [hướng dẫn GitHub Desktop](../HUONG_DAN_GITHUB.md) và [mẫu mô tả PR](../MAU_BAN_GIAO_PR.md).
+
 ## Definition of Done dùng chung
 
 Một task chỉ được đánh dấu **Hoàn thành** sau khi:
@@ -27,8 +35,8 @@ Một task chỉ được đánh dấu **Hoàn thành** sau khi:
 1. Hành vi chính trong phiếu của task hoạt động.
 2. Dữ liệu và callback khớp với quy ước chung đã chốt.
 3. Người làm tự build và mở phần của mình trên emulator hoặc điện thoại, rồi thử trạng thái đúng, sai và biên liên quan.
-4. Giao diện theo theme WordStep, dùng được ở portrait và landscape, không che nội dung hoặc nút.
-5. PR ghi file đã sửa, cách thử, ảnh minh chứng và việc còn thiếu.
-6. PR được review, nhập vào `main`, rồi chạy lại được trên bản `main`.
+4. Với phần có giao diện, kiểm tra theme WordStep và khả năng đọc, cuộn, bấm nút ở màn hình dọc và ngang.
+5. PR ghi file đã sửa, cách thử, minh chứng phù hợp và việc còn thiếu.
+6. PR được review và nhập vào `main`. Nhóm đã thử lại màn hình hoặc luồng tương ứng trên `main` sau khi nối.
 
-Khi code xong nhưng chưa được ghép/chạy lại trên `main`, cập nhật là **Chờ review**. Báo sớm nếu một điều kiện chưa đạt để nhóm hỗ trợ.
+Khi gửi PR, cập nhật **Chờ review**. Nếu PR đã nhập nhưng màn hình còn chờ nối, ghi chú **Đã nhập PR, chờ ghép** kèm link. Đánh dấu **Hoàn thành** sau khi đã thử được luồng trên `main`. Ghi cập nhật trong tab Updates của nhóm.

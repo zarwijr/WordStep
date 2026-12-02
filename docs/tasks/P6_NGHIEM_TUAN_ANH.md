@@ -28,8 +28,12 @@ Người học tự đặt giờ nhắc học, bật/tắt nhắc và nhận th�
 
 ## Thứ tự ưu tiên
 
-Hoàn thành và kiểm tra luồng học chính trước. Sau đó hoàn thiện thông báo. Nếu cơ chế báo thức hoặc quyền Android làm phần này dài hơn dự kiến, báo Huy sớm và bàn giao trạng thái thực tế.
+1. Có thể làm giao diện giờ nhắc và chuẩn bị checklist ngay trên nhánh riêng. Gửi Huy cách mở màn hình và các thay đổi ở file dùng chung nếu có.
+2. Khi nhóm ghép thử chủ đề đầu tiên, tự đi từ Trang chủ đến Kết quả, mở lại app và kiểm tra Tiến độ. Ghi thiết bị, nhánh hoặc commit, bước tái hiện và kết quả để người phụ trách sửa được.
+3. Nếu phần lên lịch cần thêm thời gian, báo Huy kết quả thực tế và ưu tiên hỗ trợ ghép luồng học chính. Nhắc học là phần bổ sung của bản đầu.
+
+**Mốc đầu tiên — 03/12:** gửi bố cục màn hình nhắc học và checklist kiểm thử luồng. **12/12:** hoàn thiện cài đặt nhắc nếu luồng chính đã ổn. **21/12:** hoàn tất kiểm tra bản ghép, ghi thiết bị và lỗi có thể tái hiện.
 
 ## Cách bàn giao
 
-Làm trên `feature/reminder`. PR cần có ảnh màn hình cài đặt, các bước kiểm tra bật/tắt/đổi giờ/từ chối quyền và ghi rõ thiết bị hoặc emulator đã dùng. Dùng [mẫu bàn giao PR](../MAU_BAN_GIAO_PR.md).
+Làm trên `feature/reminder`. PR ghi thiết bị hoặc emulator và cách thử bật, đổi giờ, tắt và từ chối quyền. Đặt giờ gần để kiểm tra có thông báo. Sau khi đổi giờ hoặc tắt, kiểm tra lịch cũ đã được hủy. Gửi kèm ghi chú kiểm tra luồng học và dùng [mẫu bàn giao PR](../MAU_BAN_GIAO_PR.md).
