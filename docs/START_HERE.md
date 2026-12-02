@@ -5,10 +5,11 @@ Alo cả nhà, mình để hướng dẫn theo thứ tự để mọi người b
 ## Thứ tự đọc
 
 1. [Phân công P1–P6](PHAN_CONG_P1_P6.md) — xem tên người, phần việc, file cần làm và điều kiện hoàn thành.
-2. [Quy ước code và dữ liệu](QUY_UOC_CODE_DU_LIEU.md) — xem mã chủ đề, mã từ, dữ liệu quiz và cách các màn hình nối với nhau.
-3. [Thiết kế UI WordStep](THIET_KE_UI_WORDSTEP.md) — xem màu, nút và bố cục giao diện chung.
-4. [Hướng dẫn GitHub](HUONG_DAN_GITHUB.md) — làm theo các bước clone/cập nhật, tạo commit và Pull Request.
-5. [Checklist ghép bản cuối](CHECKLIST_GHEP_BAN_CUOI.md) — dùng khi review, tích hợp và bàn giao phần đã làm.
+2. Mở phiếu riêng của mình trong [danh sách task P1–P6](tasks/README.md) — xem mục tiêu, file, đầu ra và cách nghiệm thu.
+3. [Quy ước code và dữ liệu](QUY_UOC_CODE_DU_LIEU.md) — xem mã chủ đề, mã từ, dữ liệu quiz và cách các màn hình nối với nhau.
+4. [Thiết kế UI WordStep](THIET_KE_UI_WORDSTEP.md) — xem màu, nút và bố cục giao diện chung.
+5. [Hướng dẫn GitHub](HUONG_DAN_GITHUB.md) — làm theo các bước clone/cập nhật, tạo commit và Pull Request.
+6. [Checklist ghép bản cuối](CHECKLIST_GHEP_BAN_CUOI.md) — dùng khi review, tích hợp và bàn giao phần đã làm.
 
 ## Bản đầu tiên của app
 
@@ -25,9 +26,15 @@ Luồng chính: **Trang chủ → Chủ đề → Danh sách từ → Flashcard 
 
 ## Mốc làm việc đang dự kiến
 
-- **01–03/12:** chốt màn hình, mã dữ liệu và cách các phần gọi nhau.
-- **04–12/12:** từng bạn làm phần được giao, cập nhật tiến độ ở tab Updates.
-- **13–17/12:** ghép các phần, chạy thử luồng demo và sửa lỗi.
+- **02–03/12:** chốt B1 gồm model/API, route và cách chạy chung project.
+- **04–07/12:** làm chức năng đầu tiên; cập nhật tiến độ ở tab Updates.
+- **07–09/12:** ghép thử một luồng học hoàn chỉnh trên chủ đề Đồ ăn và thức uống.
+- **08–12/12:** hoàn thiện phần chính của P1–P6.
+- **13–17/12:** ghép đủ ba chủ đề và hoàn thiện B2.
+- **18–21/12:** kiểm tra toàn app và sửa lỗi.
+- **22–26/12:** khóa bản demo, report, slides và video.
 - **27/12/2026, 23:59:** hạn nộp đồ án theo đề bài.
+
+Các mốc nội bộ là lịch đề xuất của nhóm. Nếu một phần có nguy cơ trễ, báo sớm để điều chỉnh thứ tự ghép.
 
 Nếu bạn chưa clone repo hoặc gặp lỗi quyền, báo Huy tên tài khoản GitHub và ảnh thông báo lỗi. Đừng gửi mật khẩu, mã xác thực hay file `local.properties` vào nhóm.
