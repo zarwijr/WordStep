@@ -22,9 +22,11 @@ Phần khung ban đầu đã được nhập từ `feature/app-shell`. Tạo nh�
 
 ## Các mốc bàn giao của bạn
 
-1. **B1:** thống nhất model/API với Chiến và xin P2–P4 xác nhận trường dữ liệu cần dùng.
-2. **Checkpoint luồng đầu:** nối một chủ đề với danh sách từ, flashcard, quiz, kết quả và lưu tiến độ.
-3. **B2:** nối đủ cả ba chủ đề, từ yêu thích, tiến độ và nhắc học nếu P6 hoàn thành.
+1. **Đến 03/12:** cùng Chiến rà [bảng bàn giao dữ liệu](../QUY_UOC_CODE_DU_LIEU.md) với P2–P4. Cập nhật nơi công bố quyết định, chữ ký hàm màn hình và cách lấy mã lượt quiz sau khi lưu. Review PR nền khi Chiến gửi.
+2. **07–09/12:** nối các phần đã sẵn sàng cho chủ đề Đồ ăn và thức uống trên nhánh ghép thử. Kiểm tra chọn chủ đề → danh sách từ → flashcard → quiz 5 câu → kết quả → mở lại app vẫn thấy lượt trong Tiến độ. Báo cho từng người phần còn thiếu để họ cập nhật PR của mình.
+3. **13–17/12:** nối đủ cả ba chủ đề, từ yêu thích, tiến độ và phần nhắc học nếu P6 đã bàn giao. Dùng [checklist ghép](../CHECKLIST_GHEP_BAN_CUOI.md) để rà bản chung.
+
+**Mốc đầu tiên — 03/12:** công bố route và model/API chung cùng Chiến, yêu cầu P2–P4 xác nhận từng trường mình cần. **Mốc luồng đầu — 09/12. Mốc ghép đủ — 17/12.**
 
 ## Điều kiện hoàn thành
 
@@ -37,4 +39,4 @@ Phần khung ban đầu đã được nhập từ `feature/app-shell`. Tạo nh�
 
 ## Cách bàn giao
 
-Mỗi lần sửa điều hướng hoặc tích hợp, tạo PR từ `feature/integration` vào `main`. Ghi PR nào đang chờ, màn hình nào đã nối và cách kiểm tra. Dùng checklist [ghép bản cuối](../CHECKLIST_GHEP_BAN_CUOI.md).
+Mở PR tích hợp vào `main` khi có một nhóm thay đổi chạy được. Ghi PR tính năng nào liên quan, màn hình nào đã nối và cách kiểm tra. Sau khi nhập, cập nhật `main` và xem lại luồng vừa nối cùng người phụ trách.

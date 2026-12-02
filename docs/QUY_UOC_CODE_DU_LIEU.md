@@ -53,6 +53,20 @@ Không dùng tên hiển thị như “Đồ ăn và thức uống” làm khóa
 - Lưu `wordId` và thời điểm thêm/bỏ nếu cần.
 - Không lưu bản sao nguyên từ trong một bảng riêng nếu có thể liên kết tới `Word`.
 
+## Những điểm cần xác nhận trước khi ghép
+
+Dùng bảng này cho buổi chốt dữ liệu. Chiến và Huy thống nhất chữ ký hàm và kiểu trả về, rồi ghi quyết định vào PR nền để P2–P4 cùng dùng.
+
+| Bên giao → bên nhận | Dữ liệu hoặc thao tác | Kết quả dùng để ghép thử |
+| --- | --- | --- |
+| Chương → Chiến | Danh mục chủ đề và từ; mỗi từ có `topicId`, `wordId`, tiếng Anh, nghĩa tiếng Việt và ví dụ | Chiến nạp trước 10 từ của `food-drinks`. Đọc lại theo `topicId` cho ra đúng 10 từ. |
+| Chiến → Huy → Chương, Huyền, Hải | Danh sách chủ đề, từ theo `topicId` và trạng thái yêu thích theo `wordId` | Danh sách từ, flashcard và quiz cùng dùng dữ liệu của chủ đề đã chọn. |
+| Huyền → Huy → Chiến | Yêu cầu lưu hoặc bỏ lưu, gồm `wordId` và trạng thái mong muốn | Thêm hoặc bỏ từ `food-drinks-apple`, rồi mở Từ đã lưu để đối chiếu. |
+| Hải → Huy → Chiến | Một lần nộp gồm `topicId` và câu trả lời của từng từ. Mỗi câu có `wordId`, lựa chọn và đúng/sai. | Một lượt đúng ba câu được lưu với `correctCount = 3`, `totalQuestions = 5` và hai mã từ sai. |
+| Chiến → Huy → Hải | `attemptId` sau khi lưu thành công và dữ liệu khi đọc lại lượt theo mã đó | Kết quả hiển thị đúng lượt vừa nộp. Sau khi mở lại app, Tiến độ vẫn có lượt đó. |
+
+Huy và Chiến chốt thêm cách xử lý lúc đang lưu hoặc lưu lỗi. Đề xuất giữ màn hình quiz và cho thử lại khi lưu lỗi. Sau khi lưu thành công, Huy chuyển tới Kết quả với `attemptId` của lượt vừa lưu. Bản mẫu đang có route `result/{topicId}`; có thể giữ route này và chuyển `attemptId` qua `SavedStateHandle` như cách bản mẫu chuyển điểm quiz. Nếu nhóm đổi cách truyền, ghi quyết định trong PR nền của P5 trước khi P4 và P1 hoàn thiện phần nối.
+
 ## Màn hình gọi nhau thế nào
 
 P1 giữ điều hướng tập trung trong `WordStepApp.kt`. Các màn hình chức năng nhận dữ liệu và callback; không tự tạo `NavController` hoặc bản sao danh sách chủ đề.
@@ -61,9 +75,9 @@ P1 giữ điều hướng tập trung trong `WordStepApp.kt`. Các màn hình ch
 | --- | --- | --- |
 | `topics` / `TopicsScreen` | danh sách `Topic` | `topicId` khi chọn |
 | `words/{topicId}` / `WordListScreen` | `Topic`, danh sách `Word` | `topicId` để bắt đầu flashcard |
-| `flashcards/{topicId}` / `FlashcardScreen` | tiêu đề chủ đề, danh sách `Word` | yêu cầu lưu yêu thích, bắt đầu quiz |
-| `quiz/{topicId}` / `QuizScreen` | 5 câu của `topicId` | câu trả lời / kết quả quiz |
-| `result/{topicId}` / `QuizResultScreen` | điểm, tổng câu, các `wrongWordIds` | làm lại hoặc về Trang chủ |
+| `flashcards/{topicId}` / `FlashcardScreen` | tiêu đề chủ đề, danh sách `Word`, trạng thái yêu thích | `wordId` và trạng thái muốn lưu, bắt đầu quiz |
+| `quiz/{topicId}` / `QuizScreen` | 5 câu của `topicId` | `topicId` và câu trả lời khi nộp |
+| `result/{topicId}` / `QuizResultScreen` | `attemptId` vừa lưu; điểm và từ sai được đọc từ repository theo mã này | làm lại hoặc về Trang chủ |
 | `saved` / `SavedWordsScreen` | các từ đã lưu | `wordId` khi bỏ lưu hoặc mở từ |
 | `progress` / `ProgressScreen` | các lượt quiz đã lưu | mở một chủ đề/lượt cần ôn nếu có |
 | `settings` / `ReminderSettingsScreen` | trạng thái nhắc học | bật/tắt và giờ được chọn |

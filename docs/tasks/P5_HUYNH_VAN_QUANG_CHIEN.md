@@ -10,7 +10,7 @@ Room và repository là nguồn dữ liệu chung. Danh sách từ, flashcard, y
 - Làm Room entities, DAO, database và repository dùng được trong app.
 - Phối hợp với Chương để nạp ba chủ đề và 30 từ.
 - Cung cấp thao tác lưu/bỏ lưu từ yêu thích, lưu lượt quiz và đọc tiến độ.
-- Làm màn hình Từ đã lưu và Tiến độ, hoặc cung cấp state/callback để P1 nối màn hình.
+- Làm màn hình Từ đã lưu và Tiến độ. Cung cấp state và callback để P1 nối hai màn hình vào app.
 
 ## File dự kiến
 
@@ -24,8 +24,11 @@ Nếu cần dependency Room hoặc sửa manifest/Gradle, gửi PR riêng hoặc
 
 ## Bàn giao theo hai nhịp
 
-1. **PR nền sớm:** gửi model/API và cách UI đọc/ghi dữ liệu. Huy nhập PR này trước khi P2–P4 nối dữ liệu thật.
-2. **PR hoàn thiện:** nối Room, nạp từ, yêu thích và lịch sử quiz/tiến độ. Phối hợp Huy để thử đóng/mở app và xem dữ liệu còn nguyên.
+1. **Chốt đề xuất đến 03/12:** gửi tên kiểu dữ liệu, hàm đọc chủ đề và từ theo `topicId`, hàm lưu yêu thích theo `wordId`, hàm lưu lượt quiz và đọc lại theo `attemptId`. Dùng [bảng bàn giao dữ liệu](../QUY_UOC_CODE_DU_LIEU.md) để lấy phản hồi từ P1–P4.
+2. **PR nền sớm:** đưa model chung và chữ ký các hàm đã thống nhất lên để P2–P4 dùng. Ghi ví dụ giao nhận cho một từ và một lượt quiz.
+3. **Bản ghép đầu 07–09/12:** dùng danh mục 10 từ của Chương cho chủ đề Đồ ăn và thức uống. Ưu tiên lưu và đọc lại một lượt quiz thật để thử trên nhánh ghép. Sau đó nạp đủ 30 từ và hoàn thiện yêu thích, Tiến độ và Từ đã lưu.
+
+**Mốc đầu tiên — 03/12:** gửi Data Contract cho Huy và P2–P4 xác nhận. **07/12:** PR model/repository nền. **09/12:** lưu và đọc lại lượt quiz của chủ đề đầu. **12/12:** đủ 30 từ, yêu thích và tiến độ.
 
 ## Điều kiện hoàn thành
 
@@ -33,6 +36,7 @@ Nếu cần dependency Room hoặc sửa manifest/Gradle, gửi PR riêng hoặc
 - Ba chủ đề và 30 từ được đọc từ một nguồn dữ liệu thống nhất.
 - Từ yêu thích được thêm/bỏ và vẫn giữ sau khi mở lại app.
 - Quiz lưu đúng điểm, chủ đề, thời điểm và các từ sai.
+- Mở lại app, đối chiếu một lượt vừa làm với Kết quả và Tiến độ. Thêm rồi bỏ yêu thích một từ và mở lại app để kiểm tra cả hai thao tác.
 - Màn hình Từ đã lưu và Tiến độ hiển thị dữ liệu thật, có trạng thái rỗng.
 
 ## Cách bàn giao

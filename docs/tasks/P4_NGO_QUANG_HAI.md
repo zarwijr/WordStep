@@ -6,10 +6,10 @@ Người học trả lời quiz sau flashcard, nhận điểm đúng và thấy 
 
 ## Việc bạn phụ trách
 
-- Tạo 5 câu hỏi cho chủ đề hiện tại, mỗi câu có 4 lựa chọn.
+- Tạo 5 câu hỏi từ 5 từ khác nhau của chủ đề hiện tại. Mỗi câu có 4 lựa chọn dễ phân biệt và đúng một đáp án.
 - Hiện thứ tự câu, tiến độ, lựa chọn được chọn và phản hồi đúng/sai bằng chữ cùng màu.
 - Khóa câu sau khi trả lời để không tính điểm nhiều lần.
-- Tính số câu đúng; gửi `topicId`, lựa chọn và `wordId` của các câu sai cho P5 để lưu lượt quiz.
+- Tính số câu đúng. Khi nộp bài, gửi `topicId` và danh sách câu trả lời gồm `wordId`, lựa chọn và đúng/sai. P5 lưu lượt quiz và cung cấp `attemptId` để P1 mở đúng kết quả.
 - Tạo màn hình kết quả có điểm `đúng/5`, từ cần ôn và nút làm lại/về Trang chủ.
 
 ## File dự kiến
@@ -18,6 +18,14 @@ Người học trả lời quiz sau flashcard, nhận điểm đúng và thấy 
 - `app/src/main/java/com/nhom3/wordstep/ui/quiz/QuizResultScreen.kt`
 
 Màn hình nhận câu hỏi và callback. Không ghi kết quả trực tiếp vào Room, không tính kết quả bằng cách so sánh chữ dịch tự gõ; dùng ID/model P5 đã chốt.
+
+## Bắt đầu và bàn giao đầu tiên — deadline 03/12
+
+1. Dùng bố cục quiz và kết quả trong `ui/LearningPreview.kt` để làm giao diện. Trao đổi với Chương về 10 từ của chủ đề Đồ ăn và thức uống để chuẩn bị bộ câu đầu tiên.
+2. Chốt với Chiến dữ liệu gửi khi nộp và với Huy dữ liệu màn hình kết quả nhận. Gửi tên hai hàm màn hình và callback để Huy nối.
+3. Thử một lượt đúng 3 câu và sai 2 câu. Kết quả mong đợi là `3/5` và đúng hai từ sai của lượt đó. Làm lại và kiểm tra lượt mới bắt đầu từ câu 1.
+
+**07/12:** giao diện và xử lý câu trả lời cho quiz mẫu. **09/12:** quiz 5 câu cùng kết quả chạy trong luồng chủ đề đầu. **12/12:** quiz cho cả ba chủ đề, dữ liệu kết quả gửi đúng cho P5.
 
 ## Điều kiện hoàn thành
 
