@@ -6,7 +6,7 @@ Người học tự đặt giờ nhắc học, bật/tắt nhắc và nhận th�
 
 ## Việc bạn phụ trách
 
-- Tạo màn hình cài đặt để bật/tắt và chọn giờ nhắc.
+- Tạo màn hình cài đặt để bật/tắt và chọn giờ nhắc. Lưu lựa chọn bằng SharedPreferences hoặc DataStore theo cách đã thống nhất với P5.
 - Lên lịch và hủy nhắc cục bộ theo lựa chọn của người dùng.
 - Xử lý quyền thông báo trên phiên bản Android chạy thử; nếu quyền bị từ chối, báo rõ và để app tiếp tục dùng bình thường.
 - Phối hợp với Huy nếu cần sửa route, `AndroidManifest.xml` hoặc dependency.
@@ -30,9 +30,9 @@ Người học tự đặt giờ nhắc học, bật/tắt nhắc và nhận th�
 
 1. Có thể làm giao diện giờ nhắc và chuẩn bị checklist ngay trên nhánh riêng. Gửi Huy cách mở màn hình và các thay đổi ở file dùng chung nếu có.
 2. Khi nhóm ghép thử chủ đề đầu tiên, tự đi từ Trang chủ đến Kết quả, mở lại app và kiểm tra Tiến độ. Ghi thiết bị, nhánh hoặc commit, bước tái hiện và kết quả để người phụ trách sửa được.
-3. Nếu phần lên lịch cần thêm thời gian, báo Huy kết quả thực tế và ưu tiên hỗ trợ ghép luồng học chính. Nhắc học là phần bổ sung của bản đầu.
+3. Giữ nhắc học ở mức một giờ nhắc cục bộ do người dùng đặt. Nếu gặp lỗi quyền hoặc lên lịch, báo Huy sớm để cùng xử lý. Phần thông báo cần có trong bản nộp theo đề bài.
 
-**Mốc đầu tiên — 03/12:** gửi bố cục màn hình nhắc học và checklist kiểm thử luồng. **12/12:** hoàn thiện cài đặt nhắc nếu luồng chính đã ổn. **21/12:** hoàn tất kiểm tra bản ghép, ghi thiết bị và lỗi có thể tái hiện.
+**Mốc đầu tiên — 03/12:** gửi bố cục màn hình nhắc học và checklist kiểm thử luồng. **07/12:** có giao diện cài đặt mẫu. **09/12:** thử luồng ghép của chủ đề đầu và ghi lỗi. **12/12:** gửi PR nhắc học gồm bật/tắt, đổi giờ và xử lý quyền. **21/12:** chạy ba unit test do P3–P5 bàn giao và hoàn tất kiểm tra bản ghép.
 
 ## Cách bàn giao
 

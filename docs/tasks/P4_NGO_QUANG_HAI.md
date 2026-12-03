@@ -23,9 +23,13 @@ Màn hình nhận câu hỏi và callback. Không ghi kết quả trực tiếp 
 
 1. Dùng bố cục quiz và kết quả trong `ui/LearningPreview.kt` để làm giao diện. Trao đổi với Chương về 10 từ của chủ đề Đồ ăn và thức uống để chuẩn bị bộ câu đầu tiên.
 2. Chốt với Chiến dữ liệu gửi khi nộp và với Huy dữ liệu màn hình kết quả nhận. Gửi tên hai hàm màn hình và callback để Huy nối.
-3. Thử một lượt đúng 3 câu và sai 2 câu. Kết quả mong đợi là `3/5` và đúng hai từ sai của lượt đó. Làm lại và kiểm tra lượt mới bắt đầu từ câu 1.
+3. Gửi ví dụ trên giấy hoặc trong tin nhắn về lượt 3 câu đúng, 2 câu sai, dự kiến ra `3/5` và đúng hai mã từ sai.
 
-**07/12:** giao diện và xử lý câu trả lời cho quiz mẫu. **09/12:** quiz 5 câu cùng kết quả chạy trong luồng chủ đề đầu. **12/12:** quiz cho cả ba chủ đề, dữ liệu kết quả gửi đúng cho P5.
+## Sau mốc đầu tiên
+
+Khi logic quiz chạy được, thử ví dụ trên và kiểm tra nút làm lại đưa lượt mới về câu 1.
+
+**07/12:** giao diện và xử lý câu trả lời cho quiz mẫu. **09/12:** quiz 5 câu cùng kết quả chạy trong luồng chủ đề đầu. **12/12:** quiz cho cả ba chủ đề, dữ liệu kết quả gửi đúng cho P5 và một unit test tính điểm `3/5` cho bộ năm câu mẫu.
 
 ## Điều kiện hoàn thành
 

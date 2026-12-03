@@ -2,7 +2,7 @@
 
 ## Mục tiêu chung
 
-Đến **17/12/2026**, nhóm có bản MVP tích hợp gồm ba chủ đề, 30 từ, flashcard, quiz 5 câu, kết quả, lưu từ yêu thích và tiến độ. Nhắc học được ghép nếu luồng học chính đã ổn.
+Đến **17/12/2026**, nhóm có bản MVP tích hợp gồm ba chủ đề, 30 từ, flashcard, quiz 5 câu, kết quả, lưu từ yêu thích và tiến độ. Bản nộp có thông báo nhắc học cục bộ. P6 chuẩn bị song song để ghép vào bản chung sau lần ghép thử một chủ đề.
 
 Hạn nộp môn học là **23:59 ngày 27/12/2026**. Mốc bên dưới là deadline nội bộ để còn thời gian kiểm tra, viết report, làm slides và thu video.
 
@@ -19,7 +19,7 @@ Hạn nộp môn học là **23:59 ngày 27/12/2026**. Mốc bên dưới là de
 | **P5 — Chiến** | Data Contract dự kiến cho Topic, Word, favorite và quiz attempt. P1–P4 phản hồi để dùng chung. |
 | **P6 — Tuấn Anh** | Bố cục màn hình nhắc học đầu tiên và checklist kiểm thử thủ công luồng học chính. |
 
-Đầu ra ngày 03/12 không yêu cầu mọi chức năng hoàn chỉnh. Mục tiêu là nhìn thấy phần mỗi người đã bắt đầu và biết các phần sẽ nối với nhau bằng dữ liệu nào. Nếu phần của bạn phụ thuộc vào quyết định của người khác, ghi rõ điểm đang chờ.
+Đầu ra ngày 03/12 không yêu cầu mọi chức năng hoàn chỉnh. Mục tiêu là nhìn thấy phần mỗi người đã bắt đầu và biết các phần sẽ nối với nhau bằng dữ liệu nào. Gửi ảnh, file hoặc link vào nhóm trước khi hết ngày 03/12 rồi ghi tiến độ và số giờ vào tab Updates. Có thể gửi bản nháp ở mốc này. Nếu đang chờ người khác, ghi rõ đang chờ gì và gửi phần mình đã có.
 
 ## Vì sao chia việc theo các mốc này
 
@@ -32,10 +32,10 @@ Hạn nộp môn học là **23:59 ngày 27/12/2026**. Mốc bên dưới là de
 | Deadline | Kết quả chung | Ai phối hợp |
 | --- | --- | --- |
 | **03/12** | B1 đã chốt route, model/API và sáu đầu ra đầu tiên. | Huy + Chiến chốt dữ liệu, P2–P4 xác nhận trường cần, P6 chuẩn bị checklist. |
-| **07/12** | Có màn hình và thao tác đầu tiên chạy được trên từng nhánh; P5 gửi PR model/repository nền. | Mỗi người tự mở Preview hoặc màn hình của mình; Huy rà PR nền P5. |
+| **07/12** | P2–P4 có màn hình hoặc thao tác mẫu để xem thử. P6 có giao diện cài đặt mẫu. P5 gửi PR model/repository nền. | Huy rà PR nền của Chiến sớm để các nhánh dùng cùng model. |
 | **09/12** | Integration Checkpoint chạy được một chủ đề từ danh sách từ → flashcard → quiz 5 câu → kết quả → lưu và đọc lại attempt. | Chương, Huyền, Hải, Chiến và Huy. Tuấn Anh ghi các bước thử và lỗi. |
-| **12/12** | Các chức năng chính P1–P6 đã có PR và được review. Nội dung có đủ ba chủ đề, 30 từ. | Mỗi người hoàn thiện phần được giao; Huy nhập PR từng phần. |
-| **13–17/12** | B2, ghép đủ ba chủ đề, favorite, progress và reminder nếu sẵn sàng. | Huy điều phối ghép, các tác giả sửa PR của mình. |
+| **12/12** | Các phần đã có PR để review, gồm đủ 30 từ, thông báo và ba unit test do P3–P5 phụ trách. | Mỗi người hoàn thiện phần được giao; Huy nhập PR từng phần. |
+| **13–17/12** | B2, ghép đủ ba chủ đề, từ yêu thích, tiến độ và thông báo nhắc học. | Huy điều phối ghép, các tác giả sửa PR của mình. |
 | **18–21/12** | Kiểm tra toàn app và sửa lỗi có thể tái hiện. | Cả nhóm chạy checklist, Tuấn Anh ghi lỗi, người phụ trách sửa. |
 | **22–26/12** | Khóa bản demo, hoàn thiện report, slides và video. | Huy tổng hợp, mỗi bạn gửi minh chứng và mô tả đóng góp. |
 | **27/12, 23:59** | Hạn nộp source code, report Word/PDF, slides và link video lên Blackboard. | Huy nộp với tư cách trưởng nhóm. |
@@ -74,6 +74,6 @@ flowchart LR
 
 ## Cập nhật tiến độ
 
-Mỗi lần cập nhật, ghi ngắn gọn theo mẫu **P__ — đã làm — còn lại — đang chờ ai — deadline kế tiếp**. Ví dụ: “P2 — xong bảng 10 từ food-drinks — đang làm list screen — cần Chiến chốt kiểu Topic — 07/12”.
+Mỗi lần cập nhật, ghi ngắn gọn theo mẫu **P__ — đã làm — còn lại — đang chờ ai — deadline kế tiếp**, kèm số giờ trong [tab Updates](https://docs.google.com/spreadsheets/d/1PzkgTASaeGPKuatCLVod1Zw6tgt7YDV6X-GWR79vCuM/edit#gid=594615074). Ví dụ: “P2 — xong bảng 10 từ food-drinks — đang làm list screen — cần Chiến chốt kiểu Topic — 07/12”.
 
 Task chỉ được đánh dấu **Hoàn thành** khi PR đã được review, nhập vào `main` và phần liên quan đã được thử lại sau khi ghép. Trước đó dùng **Đang làm**, **Chờ phối hợp** hoặc **Chờ review**.
