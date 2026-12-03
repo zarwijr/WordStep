@@ -22,8 +22,11 @@ Không sửa `WordStepApp.kt`. Nếu route hoặc callback chưa rõ, gửi tên
 ## Bắt đầu và bàn giao đầu tiên — deadline 03/12
 
 1. Soạn 10 từ **Đồ ăn và thức uống** và gửi nhóm để rà. Mỗi dòng có `topicId`, `wordId`, từ tiếng Anh, nghĩa tiếng Việt và ví dụ. Một dòng mẫu là `food-drinks | food-drinks-apple | apple | quả táo | I eat an apple.`
-2. Chốt với Chiến cách giao danh mục để Room nạp dữ liệu. Chương phụ trách nội dung ba chủ đề; Chiến phụ trách đọc và nạp danh mục. Giữ mã từ ổn định sau khi đã nạp.
-3. Làm hai màn hình lấy danh sách qua tham số. Gửi Huy tên hàm và callback khi chọn chủ đề hoặc bắt đầu học. Hoàn thiện hai chủ đề còn lại cho bản đủ 30 từ.
+
+## Sau mốc đầu tiên
+
+1. Chốt với Chiến cách giao danh mục để Room nạp dữ liệu. Chương phụ trách nội dung ba chủ đề; Chiến phụ trách đọc và nạp danh mục. Giữ mã từ ổn định sau khi đã nạp.
+2. Làm hai màn hình lấy danh sách qua tham số. Gửi Huy tên hàm và callback khi chọn chủ đề hoặc bắt đầu học. Hoàn thiện hai chủ đề còn lại cho bản đủ 30 từ.
 
 **07/12:** danh sách chủ đề và 10 từ đầu có thể mở trong app. **09/12:** luồng đầu nối tới flashcard. **12/12:** đủ 30 từ và ba chủ đề.
 

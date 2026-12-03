@@ -7,7 +7,7 @@ Tài liệu này là đề xuất v1 để cả nhóm xác nhận trước khi c
 - Android app bằng Kotlin, Jetpack Compose và Material 3 trong một module `app`.
 - Ba chủ đề: Đồ ăn và thức uống (`food-drinks`), Đời sống hằng ngày (`daily-life`), Trường học và công việc (`school-work`).
 - Mỗi chủ đề có 10 từ; flashcard dùng các từ của chủ đề đang chọn; quiz có 5 câu, mỗi câu 4 lựa chọn.
-- Dữ liệu học, từ yêu thích và kết quả lưu cục bộ bằng Room. Không cần đăng nhập, server, Firebase, API ngoài hay nhiều ngôn ngữ ở bản đầu.
+- Dữ liệu học và kết quả lưu cục bộ bằng Room. Tập mã từ yêu thích và cấu hình nhắc học lưu bằng SharedPreferences hoặc DataStore do P5/P6 thống nhất. UI lấy từ yêu thích qua repository của P5. Không cần đăng nhập, server, Firebase, API ngoài hay nhiều ngôn ngữ ở bản đầu.
 - Hỗ trợ thêm ngôn ngữ là định hướng sau khi hoàn thành bản tiếng Anh cho người Việt.
 
 ## Mã ID
@@ -50,7 +50,7 @@ Không dùng tên hiển thị như “Đồ ăn và thức uống” làm khóa
 
 ### Từ yêu thích
 
-- Lưu `wordId` và thời điểm thêm/bỏ nếu cần.
+- Lưu tập `wordId` yêu thích trong phần tùy chọn. Đọc chi tiết từ trong Room theo mã.
 - Không lưu bản sao nguyên từ trong một bảng riêng nếu có thể liên kết tới `Word`.
 
 ## Những điểm cần xác nhận trước khi ghép
@@ -77,7 +77,7 @@ P1 giữ điều hướng tập trung trong `WordStepApp.kt`. Các màn hình ch
 | `words/{topicId}` / `WordListScreen` | `Topic`, danh sách `Word` | `topicId` để bắt đầu flashcard |
 | `flashcards/{topicId}` / `FlashcardScreen` | tiêu đề chủ đề, danh sách `Word`, trạng thái yêu thích | `wordId` và trạng thái muốn lưu, bắt đầu quiz |
 | `quiz/{topicId}` / `QuizScreen` | 5 câu của `topicId` | `topicId` và câu trả lời khi nộp |
-| `result/{topicId}` / `QuizResultScreen` | `attemptId` vừa lưu; điểm và từ sai được đọc từ repository theo mã này | làm lại hoặc về Trang chủ |
+| `result/{topicId}` / `QuizResultScreen` | P1 chuyển `attemptId` cho ViewModel đọc qua repository. Màn hình nhận điểm và danh sách từ sai đã tải. | làm lại hoặc về Trang chủ |
 | `saved` / `SavedWordsScreen` | các từ đã lưu | `wordId` khi bỏ lưu hoặc mở từ |
 | `progress` / `ProgressScreen` | các lượt quiz đã lưu | mở một chủ đề/lượt cần ôn nếu có |
 | `settings` / `ReminderSettingsScreen` | trạng thái nhắc học | bật/tắt và giờ được chọn |
@@ -92,7 +92,7 @@ fun TopicsScreen(
 )
 ```
 
-P5 quyết định cách Room/repository nạp dữ liệu. Màn hình chỉ cần nhận state và callback; không gọi database trực tiếp từ UI.
+P5 phụ trách cách Room/repository nạp dữ liệu. ViewModel đọc và lưu qua repository, đưa trạng thái cập nhật cho màn hình. Màn hình nhận state và callback.
 
 ## File và khu vực sở hữu
 

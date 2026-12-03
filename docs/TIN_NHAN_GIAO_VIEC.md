@@ -1,10 +1,10 @@
 # Tin nhắn giao việc WordStep
 
-Gửi tin chung trước. Sau đó trả lời tin đó và tag từng bạn cùng link phiếu riêng. Các link GitHub dưới đây mở được sau khi tài liệu này được nhập vào `main`.
+Gửi tin chung trước. Có thể trả lời tin đó và tag từng bạn cùng link phiếu riêng ở cuối file.
 
 ## Tin chung
 
-Alo cả nhà, mình chốt kế hoạch làm WordStep nha. Bản đầu giúp người Việt học tiếng Anh, có 3 chủ đề, mỗi chủ đề 10 từ. Luồng chính là chọn chủ đề → xem từ → flashcard → quiz 5 câu → kết quả; app lưu từ yêu thích và tiến độ. Nhắc học làm sau khi luồng chính ổn.
+Alo cả nhà, mình chốt cách bắt đầu làm WordStep nè. App giúp người Việt học từ vựng tiếng Anh, có 3 chủ đề, mỗi chủ đề 10 từ. Luồng chính là chọn chủ đề → xem từ → flashcard → quiz 5 câu → kết quả. Bản nộp có lưu từ yêu thích, tiến độ và thông báo nhắc học nha.
 
 Mọi người đọc theo thứ tự này giúp mình:
 
@@ -13,9 +13,11 @@ Mọi người đọc theo thứ tự này giúp mình:
 3. [Lộ trình và deadline](https://github.com/zarwijr/WordStep/blob/main/docs/LO_TRINH_VA_MOC_BAN_GIAO.md) — xem mốc đầu tiên của cả nhóm và các mốc ghép.
 4. [Quy ước dữ liệu](https://github.com/zarwijr/WordStep/blob/main/docs/QUY_UOC_CODE_DU_LIEU.md) và [hướng dẫn GitHub](https://github.com/zarwijr/WordStep/blob/main/docs/HUONG_DAN_GITHUB.md) — dùng chung dữ liệu và gửi code bằng PR.
 
-**Mốc đầu tiên là 03/12:** mỗi bạn gửi đầu ra ghi trong phiếu riêng. **09/12** ghép thử một chủ đề hết luồng học; **12/12** hoàn tất PR chức năng chính; **17/12** ghép đủ MVP; **21/12** chốt kiểm tra. Hạn nộp môn là **23:59 ngày 27/12/2026**.
+**Trước khi hết ngày 03/12**, các bạn trả lời ở group theo mẫu **P__ | Đã xem phiếu | Đầu ra: ảnh, file hoặc link | Đang vướng: …**. Đầu ra đầu tiên của mỗi bạn có trong phiếu riêng. Bản nháp là được, chưa cần PR. Nếu chưa kịp, cứ gửi phần đã có và nhắn khi nào bổ sung nha.
 
-Mỗi bạn làm trên nhánh riêng, ghi tiến độ và số giờ ở [tab Updates](https://docs.google.com/spreadsheets/d/1PzkgTASaeGPKuatCLVod1Zw6tgt7YDV6X-GWR79vCuM/edit#gid=594615074), rồi gửi PR theo hướng dẫn khi có phần để xem thử. Nếu bị chặn thì ghi rõ đang chờ ai, nhắn nhóm sớm nha. Mọi người xác nhận giúp mình đã xem phiếu và deadline.
+**07/12** có phần đầu để xem thử và PR nền dữ liệu. **09/12** ghép thử một chủ đề từ đầu đến kết quả và lưu tiến độ. **12/12** gửi PR các phần để review. **17/12** ghép bản chung, **21/12** chốt kiểm tra. Hạn nộp môn **23:59 ngày 27/12/2026**.
+
+Trước khi code, lấy `main` mới nhất vào nhánh riêng theo hướng dẫn GitHub. Ghi tiến độ và số giờ ở [tab Updates](https://docs.google.com/spreadsheets/d/1PzkgTASaeGPKuatCLVod1Zw6tgt7YDV6X-GWR79vCuM/edit#gid=594615074). Khi có code để xem, mở PR vào `main` và gửi link vào group để mình review nha.
 
 ## Trả lời tag từng bạn
 
@@ -26,4 +28,4 @@ Thay `@Tên` bằng tag tài khoản thật trong group.
 - **@Trần Thị Ngọc Huyền — P3:** đến **03/12** gửi Preview/chữ ký màn hình và callback; đến **09/12** nối flashcard vào luồng đầu; đến **12/12** hỗ trợ đủ từ ở ba chủ đề. [Phiếu P3](https://github.com/zarwijr/WordStep/blob/main/docs/tasks/P3_TRAN_THI_NGOC_HUYEN.md)
 - **@Ngô Quang Hải — P4:** đến **03/12** chốt dữ liệu quiz vào/ra và ví dụ `3/5`; đến **09/12** chạy quiz 5 câu trong luồng đầu; đến **12/12** hoàn tất quiz ba chủ đề. [Phiếu P4](https://github.com/zarwijr/WordStep/blob/main/docs/tasks/P4_NGO_QUANG_HAI.md)
 - **@Huỳnh Văn Quang Chiến — P5:** đến **03/12** gửi Data Contract để nhóm xác nhận; đến **07/12** gửi PR model/repository nền; đến **09/12** lưu và đọc lại một lượt quiz. [Phiếu P5](https://github.com/zarwijr/WordStep/blob/main/docs/tasks/P5_HUYNH_VAN_QUANG_CHIEN.md)
-- **@Nghiêm Tuấn Anh — P6:** đến **03/12** gửi giao diện nhắc học và checklist kiểm thử; đến **12/12** hoàn thiện reminder nếu luồng chính ổn; đến **21/12** hoàn tất kiểm tra bản ghép. [Phiếu P6](https://github.com/zarwijr/WordStep/blob/main/docs/tasks/P6_NGHIEM_TUAN_ANH.md)
+- **@Nghiêm Tuấn Anh — P6:** đến **03/12** gửi bố cục nhắc học và checklist, **09/12** thử luồng chủ đề đầu, **12/12** gửi PR thông báo nhắc học, **21/12** chốt kiểm tra bản ghép. [Phiếu P6](https://github.com/zarwijr/WordStep/blob/main/docs/tasks/P6_NGHIEM_TUAN_ANH.md)

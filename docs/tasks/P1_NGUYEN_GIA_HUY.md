@@ -10,7 +10,7 @@ Giữ WordStep thành một ứng dụng thống nhất. Các màn hình P2–P6
 - Giữ điều hướng gốc và kết nối từng màn hình vào app.
 - Review PR, hỏi rõ phần chưa hoàn chỉnh, nhập phần đạt yêu cầu vào `main`.
 - Tích hợp sớm một luồng hoàn chỉnh của chủ đề Đồ ăn và thức uống.
-- Khi tất cả phần đã nhập, chạy thử toàn bộ luồng, sửa lỗi tích hợp và chuẩn bị bản demo.
+- Chốt cách điều hướng nối với Android ViewModel và repository cùng P5. Sau khi nhập các phần, kiểm tra toàn luồng và phối hợp P6 chuẩn bị demo.
 
 ## File chính
 
@@ -24,7 +24,7 @@ Phần khung ban đầu đã được nhập từ `feature/app-shell`. Tạo nh�
 
 1. **Đến 03/12:** cùng Chiến rà [bảng bàn giao dữ liệu](../QUY_UOC_CODE_DU_LIEU.md) với P2–P4. Cập nhật nơi công bố quyết định, chữ ký hàm màn hình và cách lấy mã lượt quiz sau khi lưu. Review PR nền khi Chiến gửi.
 2. **07–09/12:** nối các phần đã sẵn sàng cho chủ đề Đồ ăn và thức uống trên nhánh ghép thử. Kiểm tra chọn chủ đề → danh sách từ → flashcard → quiz 5 câu → kết quả → mở lại app vẫn thấy lượt trong Tiến độ. Báo cho từng người phần còn thiếu để họ cập nhật PR của mình.
-3. **13–17/12:** nối đủ cả ba chủ đề, từ yêu thích, tiến độ và phần nhắc học nếu P6 đã bàn giao. Dùng [checklist ghép](../CHECKLIST_GHEP_BAN_CUOI.md) để rà bản chung.
+3. **13–17/12:** nối đủ cả ba chủ đề, từ yêu thích, tiến độ và phần nhắc học từ P6. Dùng [checklist ghép](../CHECKLIST_GHEP_BAN_CUOI.md) để rà bản chung.
 
 **Mốc đầu tiên — 03/12:** công bố route và model/API chung cùng Chiến, yêu cầu P2–P4 xác nhận từng trường mình cần. **Mốc luồng đầu — 09/12. Mốc ghép đủ — 17/12.**
 

@@ -87,7 +87,7 @@ Mỗi bạn làm phần được giao trong một nhánh riêng. Giữ giao di�
 
 **Phụ trách:** màn hình bật/tắt và chọn giờ nhắc; lên lịch thông báo cục bộ; chuẩn bị checklist thử trên thiết bị/emulator cùng bản `main` đã ghép.
 
-**Hoàn thành khi:** người dùng có thể bật/tắt và đặt giờ; giải thích quyền thông báo khi Android hỏi; nhắc học không chặn hoặc làm hỏng luồng chính. Nếu không kịp, ưu tiên giao diện cài đặt ổn định và báo rõ phần còn thiếu.
+**Hoàn thành khi:** người dùng có thể bật/tắt và đặt giờ; giải thích quyền thông báo khi Android hỏi; nhắc học không chặn hoặc làm hỏng luồng chính. Thông báo cục bộ cần có trong bản nộp. Nếu gặp lỗi lên lịch hoặc quyền, báo Huy sớm để cùng xử lý.
 
 ## Quy tắc chung cho mọi phần
 

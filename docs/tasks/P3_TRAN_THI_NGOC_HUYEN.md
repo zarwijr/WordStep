@@ -21,10 +21,13 @@ Màn hình nhận danh sách từ và callback. Đừng tự tạo `NavControlle
 ## Bắt đầu và bàn giao đầu tiên — deadline 03/12
 
 1. Dùng `FlashcardPreview` trong `ui/LearningPreview.kt` làm mẫu bố cục. Gửi ảnh Compose Preview hoặc chữ ký hàm màn hình và callback để Huy nối.
-2. Nhận danh sách từ cùng trạng thái yêu thích từ P1/P5. Khi bấm yêu thích, gửi lại `wordId` và trạng thái muốn lưu. Khi bấm làm quiz, báo cho P1 chuyển tiếp với đúng `topicId`.
-3. Thử trước với chủ đề Đồ ăn và thức uống của Chương. Gửi Huy chữ ký hàm màn hình và callback để ghép thử.
 
-**07/12:** lật và chuyển từ với dữ liệu mẫu. **09/12:** flashcard nối với 10 từ của chủ đề đầu. **12/12:** hỗ trợ đủ các từ thuộc ba chủ đề.
+## Sau mốc đầu tiên
+
+1. Nhận danh sách từ cùng trạng thái yêu thích từ P1/P5. Khi bấm yêu thích, gửi lại `wordId` và trạng thái muốn lưu. Khi bấm làm quiz, báo cho P1 chuyển tiếp với đúng `topicId`.
+2. Thử trước với chủ đề Đồ ăn và thức uống của Chương. Gửi Huy chữ ký hàm màn hình và callback để ghép thử.
+
+**07/12:** lật và chuyển từ với dữ liệu mẫu. **09/12:** flashcard nối với 10 từ của chủ đề đầu. **12/12:** hỗ trợ đủ từ của ba chủ đề và gửi một unit test cho logic chuyển thẻ, ví dụ bấm tiếp ở thẻ cuối vẫn giữ chỉ số hợp lệ.
 
 ## Điều kiện hoàn thành
 

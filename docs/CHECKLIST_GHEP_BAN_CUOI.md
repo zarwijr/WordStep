@@ -30,7 +30,7 @@ Nếu PR cần sửa, ghi góp ý rõ trong PR. Người làm sửa trên cùng 
 1. **P5 cùng P1–P4 chốt dữ liệu.** Review PR nền rồi lấy model chung vào các nhánh làm việc.
 2. **Ghép thử một chủ đề từ 07–09/12.** P2 cung cấp 10 từ Đồ ăn và thức uống và danh sách từ. P3 cung cấp flashcard, P4 cung cấp quiz và kết quả, P5 cung cấp thao tác lưu và đọc lượt quiz.
 3. **P1 nối từng màn hình khi đã có phần bàn giao,** để cả nhóm sớm thử luồng đến Kết quả và xem lại Tiến độ sau khi mở lại app. P6 hỗ trợ chạy thử và ghi lỗi. Khi có lỗi trong tính năng, chuyển cho người phụ trách. Huy xử lý phần điều hướng và kết nối.
-4. **Mở rộng ra cả ba chủ đề.** Nhập các PR hoàn thiện về danh mục 30 từ, flashcard, quiz, yêu thích và tiến độ. Ghép nhắc học khi sẵn sàng. Chạy lại checklist dưới đây trên `main`.
+4. **Mở rộng ra cả ba chủ đề.** Nhập các PR hoàn thiện về danh mục 30 từ, flashcard, quiz, yêu thích và tiến độ. Ghép thông báo nhắc học từ P6 vào bản nộp. Chạy lại checklist dưới đây trên `main`.
 
 Nếu thứ tự thực tế thay đổi, cập nhật nhóm và tab Tasks để mọi người biết phần nào đang chờ phần khác.
 
@@ -44,11 +44,19 @@ Trên bản `main` mới nhất, Huy và ít nhất một thành viên khác cù
 - [ ] Quiz có 5 câu, mỗi câu 4 lựa chọn; điểm không bị tính hai lần.
 - [ ] Kết quả đúng với câu trả lời và có các từ cần ôn.
 - [ ] Từ đã lưu và tiến độ còn sau khi thoát/mở app.
-- [ ] Nhắc học bật/tắt và quyền thông báo xử lý rõ; nếu chưa xong, ghi nhận là giới hạn.
+- [ ] Nhắc học bật/tắt, đổi giờ, nhận được thông báo cục bộ và xử lý được trường hợp từ chối quyền.
 - [ ] Không có nút chính dẫn tới màn hình trống hoặc route lỗi.
 - [ ] Giao diện theo màu hồng phấn/xanh lá, chữ dễ đọc, màn hình cuộn được và các nút chính bấm được.
 
-## E. Bàn giao từ từng bạn để Huy viết report
+## E. Kiểm tra kiến trúc và unit test theo đề bài
+
+- [ ] P1 và P5 đối chiếu ViewModel, repository và cách chia phần theo lớp/file. Danh mục và lượt quiz lưu Room. Các tùy chọn yêu thích và giờ nhắc còn sau khi mở lại app.
+- [ ] P3 thêm unit test chuyển thẻ ở biên, ví dụ đang ở thẻ cuối và bấm tiếp.
+- [ ] P4 thêm unit test tính điểm, ví dụ ba câu đúng và hai câu sai cho kết quả 3/5.
+- [ ] P5 thêm unit test tổng hợp danh sách mã từ sai từ dữ liệu câu trả lời.
+- [ ] P6 cùng các tác giả chạy ba unit test trên bản đã ghép. Các file unit test đặt trong `app/src/test/java/com/nhom3/wordstep/` theo phần phụ trách.
+
+## F. Bàn giao từ từng bạn để Huy viết report
 
 Mỗi thành viên gửi cùng PR:
 
@@ -60,11 +68,11 @@ Mỗi thành viên gửi cùng PR:
 
 Huy dùng thông tin thật từ code, nguồn tham khảo và đóng góp từng người để tự viết report. Không ghi tính năng là hoàn thành nếu chưa có trong `main` hoặc chưa kiểm tra được.
 
-## F. Trước khi nộp
+## G. Trước khi nộp
 
 - [ ] Lưu bản cuối và mã nguồn đã ghép trong repo public `WordStep`.
 - [ ] Hoàn thiện report theo định dạng Pre-thesis; ghi tên và đóng góp của sáu thành viên, dẫn nguồn và diễn đạt bằng hiểu biết của nhóm.
-- [ ] Hoàn thiện slides dựa trên report.
+- [ ] Thành viên tự viết report và tự làm slides. Khai báo việc sử dụng AI trong phụ lục report theo đề bài.
 - [ ] Thu video trình bày 10–15 phút có tiếng, đủ thành viên tham gia, YouTube đặt **Unlisted** và đưa link vào report.
 - [ ] Trưởng nhóm nộp source code, report Word/PDF, slides và link video lên Blackboard trước **23:59 ngày 27/12/2026**.
 - [ ] Sau mốc bản ổn định, lưu thêm bản backup riêng lên Drive theo cách nhóm đã thống nhất.
