@@ -29,12 +29,36 @@ import com.nhom3.wordstep.ui.WordStepCard
 import com.nhom3.wordstep.ui.WordStepPrimaryButton
 import com.nhom3.wordstep.ui.theme.WordStepSpacing
 
+// Temporary UI types for this screen while the shared data contract is being agreed.
+internal data class QuizOption(
+    val optionId: String,
+    val text: String,
+)
+
+internal data class QuizQuestion(
+    val wordId: String,
+    val prompt: String,
+    val options: List<QuizOption>,
+    val correctOptionId: String,
+)
+
+internal data class QuizSubmission(
+    val topicId: String,
+    val answers: List<QuizSubmittedAnswer>,
+)
+
+internal data class QuizSubmittedAnswer(
+    val wordId: String,
+    val selectedOptionId: String,
+    val isCorrect: Boolean,
+)
+
 /**
  * P4 quiz UI. It does not navigate or persist data; P1/P5 handle those through onSubmit.
  * Each question must reference one word and contain four distinct options.
  */
 @Composable
-fun QuizScreen(
+internal fun QuizScreen(
     topicId: String,
     questions: List<QuizQuestion>,
     onBack: () -> Unit,
