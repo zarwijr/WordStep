@@ -14,10 +14,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -53,9 +54,32 @@ internal data class QuizSubmittedAnswer(
     val isCorrect: Boolean,
 )
 
+internal data class QuizProgress(
+    val questionIndex: Int = 0,
+    val selectedOptionIds: List<String> = emptyList(),
+)
+
+internal val QuizProgressSaver = listSaver<QuizProgress, Any>(
+    save = { listOf(it.questionIndex) + it.selectedOptionIds },
+    restore = { values ->
+        QuizProgress(
+            questionIndex = values.first() as Int,
+            selectedOptionIds = values.drop(1).map { it as String },
+        )
+    },
+)
+
+internal fun List<QuizQuestion>.isValidQuiz(): Boolean =
+    size == 5 && map { it.wordId }.toSet().size == size && all { question ->
+        question.wordId.isNotBlank() && question.prompt.isNotBlank() &&
+            question.options.size == 4 &&
+            question.options.map { it.optionId }.distinct().size == 4 &&
+            question.options.any { it.optionId == question.correctOptionId }
+    }
+
 /**
  * P4 quiz UI. It does not navigate or persist data; P1/P5 handle those through onSubmit.
- * Each question must reference one word and contain four distinct options.
+ * The five questions must reference distinct words and have four options each.
  */
 @Composable
 internal fun QuizScreen(
@@ -64,26 +88,32 @@ internal fun QuizScreen(
     onBack: () -> Unit,
     onSubmit: (QuizSubmission) -> Unit,
 ) {
-    val validQuestions = questions.size == 5 && questions.all { question ->
-        question.wordId.isNotBlank() && question.prompt.isNotBlank() &&
-            question.options.size == 4 &&
-            question.options.map { it.optionId }.distinct().size == 4 &&
-            question.options.any { it.optionId == question.correctOptionId }
-    }
-
-    if (!validQuestions) {
+    if (!questions.isValidQuiz()) {
         ScreenHeader("Quiz", onBack)
         WordStepCard {
             Text("Chưa thể mở quiz", style = MaterialTheme.typography.titleLarge)
-            Text("Bộ câu hỏi cần có đúng 5 câu; mỗi câu có 4 lựa chọn riêng biệt và một đáp án đúng.")
+            Text("Bộ câu hỏi cần có 5 từ khác nhau. Mỗi câu có 4 lựa chọn riêng biệt và một đáp án đúng.")
         }
         return
     }
 
-    var questionIndex by remember(topicId, questions) { mutableIntStateOf(0) }
-    val selectedByWord = remember(topicId, questions) { mutableStateMapOf<String, String>() }
+    // A different topic or question set starts a fresh attempt.
+    key(topicId, questions) {
+        QuizContent(topicId, questions, onBack, onSubmit)
+    }
+}
+
+@Composable
+private fun QuizContent(
+    topicId: String,
+    questions: List<QuizQuestion>,
+    onBack: () -> Unit,
+    onSubmit: (QuizSubmission) -> Unit,
+) {
+    var progress by rememberSaveable(stateSaver = QuizProgressSaver) { mutableStateOf(QuizProgress()) }
+    val questionIndex = progress.questionIndex
     val question = questions[questionIndex]
-    val selectedOptionId = selectedByWord[question.wordId]
+    val selectedOptionId = progress.selectedOptionIds.getOrNull(questionIndex)
     val isCorrect = selectedOptionId == question.correctOptionId
     val scheme = MaterialTheme.colorScheme
     val isLastQuestion = questionIndex == questions.lastIndex
@@ -110,8 +140,12 @@ internal fun QuizScreen(
             val isRightAnswer = option.optionId == question.correctOptionId
             OutlinedCard(
                 onClick = {
-                    if (selectedOptionId == null) {
-                        selectedByWord[question.wordId] = option.optionId
+                    if (progress.questionIndex == questionIndex &&
+                        progress.selectedOptionIds.size == questionIndex
+                    ) {
+                        progress = progress.copy(
+                            selectedOptionIds = progress.selectedOptionIds + option.optionId,
+                        )
                     }
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
@@ -166,14 +200,14 @@ internal fun QuizScreen(
             },
             enabled = selectedOptionId != null,
             onClick = {
-                if (selectedOptionId != null) {
+                if (selectedOptionId != null && progress.questionIndex == questionIndex) {
                     if (!isLastQuestion) {
-                        questionIndex++
+                        progress = progress.copy(questionIndex = questionIndex + 1)
                     } else {
                         val submission = QuizSubmission(
                             topicId = topicId,
-                            answers = questions.map { item ->
-                                val selected = selectedByWord.getValue(item.wordId)
+                            answers = questions.mapIndexed { index, item ->
+                                val selected = progress.selectedOptionIds[index]
                                 QuizSubmittedAnswer(
                                     wordId = item.wordId,
                                     selectedOptionId = selected,
