@@ -78,6 +78,12 @@ internal fun ReminderSettingsScreen(
         ActivityResultContracts.RequestPermission(),
     ) { granted -> viewModel.onPermissionResult(granted) }
 
+    val testPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        viewModel.onTestNotificationResult(granted && ReminderNotifier.show(context, ReminderMessages.all.random()))
+    }
+
     DisposableEffect(lifecycleOwner) {
         val refresh = {
             exactAlarmAllowed = AlarmReminderScheduler.canScheduleExact(context)
@@ -174,7 +180,7 @@ internal fun ReminderSettingsScreen(
 
         WordStepSecondaryButton("Gửi thử thông báo", {
             if (ReminderNotifier.needsRuntimePermission(context)) {
-                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                testPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
                 viewModel.onTestNotificationResult(ReminderNotifier.show(context, ReminderMessages.all.random()))
             }

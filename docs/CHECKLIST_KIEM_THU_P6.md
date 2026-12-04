@@ -69,6 +69,10 @@ Cột **KQ** ghi: ✅ đạt, ❌ lỗi (ghi mã lỗi ở phần cuối), ⏭ c
 | E7 | Tắt app, mở lại Cài đặt nhắc học | Trạng thái bật/tắt và giờ giữ đúng | |
 | E8 | Khởi động lại máy khi nhắc đang bật | Vẫn nhận thông báo ở giờ đã đặt | |
 | E9 | Kiểm tra lịch đang chờ: `adb shell dumpsys alarm \| findstr wordstep` | Bật: có dòng `com.nhom3.wordstep`. Tắt: không có | |
+| E10 | Android 13+, cài mới/chưa cấp quyền, nhắc hằng ngày đang tắt: bấm “Gửi thử thông báo”, cho phép quyền | Thông báo thử hiện ngay; công tắc và giờ giữ nguyên, không tự bật hay hẹn nhắc hằng ngày | |
+| E11 | Lặp E10 với cài đặt quyền mới, từ chối quyền | Không crash, không gửi thông báo, cài đặt nhắc giữ nguyên và có cảnh báo | |
+| E12 | Sau khi thông báo theo E4 xuất hiện, chưa mở lại Cài đặt nhắc học: kiểm tra lịch chờ bằng adb và thời điểm hẹn | Có lịch kế tiếp vào giờ đã chọn của ngày mai; kiểm tra trước khi ON_RESUME tự hẹn lại | |
+| E13 | Khi nhắc đang bật, cập nhật app bằng APK cùng applicationId và chữ ký (không gỡ cài đặt); trước khi mở lại Cài đặt nhắc học, kiểm tra lịch chờ bằng adb | Có lịch kế tiếp đúng giờ đã chọn sau cập nhật; không dựa vào ON_RESUME của màn Cài đặt | |
 
 Lưu ý: không bấm nút Stop ■ trong Android Studio khi thử E4–E8 vì nút này buộc dừng app và xóa lịch nhắc.
 
