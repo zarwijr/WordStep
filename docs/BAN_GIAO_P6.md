@@ -34,7 +34,7 @@ Android Studio: chuột phải thư mục `app/src/test` → **Run 'Tests in ...
 gradlew testDebugUnitTest
 ```
 
-Có 18 test trong `ReminderTimeTest` (tính giờ nhắc kế tiếp, qua ngày, qua năm, kiểm tra giờ hợp lệ) và `ReminderViewModelTest` (bật/tắt, đổi giờ, thiếu quyền, lỗi hẹn giờ). Các bạn P2–P5 có thể thêm test cho phần mình vào `app/src/test`.
+Có 20 test: `ReminderTimeTest` (tính giờ nhắc kế tiếp, qua ngày, qua năm, kiểm tra giờ hợp lệ), `ReminderViewModelTest` (bật/tắt, đổi giờ, thiếu quyền, lỗi hẹn giờ), `ReminderMessagesTest` (nội dung thông báo theo ngày) và `ReminderEventsTest` (hẹn lại sau khởi động máy, cập nhật app, đổi quyền báo thức). Các bạn P2–P5 có thể thêm test cho phần mình vào `app/src/test`.
 
 ## Checklist kiểm thử thủ công
 
