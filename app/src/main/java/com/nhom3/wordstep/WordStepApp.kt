@@ -33,6 +33,7 @@ import com.nhom3.wordstep.ui.ResultPreview
 import com.nhom3.wordstep.ui.SampleWord
 import com.nhom3.wordstep.ui.ScreenHeader
 import com.nhom3.wordstep.ui.WordListPreview
+import com.nhom3.wordstep.ui.reminder.ReminderSettingsRoute
 import com.nhom3.wordstep.ui.WordStepCard
 import com.nhom3.wordstep.ui.WordStepPrimaryButton
 import com.nhom3.wordstep.ui.WordStepSecondaryButton
@@ -137,10 +138,16 @@ internal fun WordStepApp() {
                     )
                 }
             }
+            composable("settings") { entry ->
+                ReminderSettingsRoute(
+                    owner = entry,
+                    onBack = { nav.popBackStack() },
+                    onHome = { nav.popBackStack("home", inclusive = false) },
+                )
+            }
             listOf(
                 Triple("saved", "Từ đã lưu", "Danh sách từ đã lưu sẽ xuất hiện khi tính năng này được tích hợp."),
                 Triple("progress", "Tiến độ", "Kết quả học sẽ xuất hiện khi tính năng này được tích hợp."),
-                Triple("settings", "Cài đặt nhắc học", "Tùy chọn nhắc học đang được phát triển."),
             ).forEach { (route, title, message) ->
                 composable(route) {
                     ContentPage {
