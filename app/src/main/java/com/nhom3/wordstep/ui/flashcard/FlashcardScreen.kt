@@ -1,17 +1,19 @@
 package com.nhom3.wordstep.ui.flashcard
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,6 +24,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nhom3.wordstep.ui.LessonProgress
@@ -31,6 +35,204 @@ import com.nhom3.wordstep.ui.WordStepCard
 import com.nhom3.wordstep.ui.WordStepPrimaryButton
 import com.nhom3.wordstep.ui.theme.WordStepSpacing
 
+@Composable
+internal fun FlashcardScreen(
+    topicId: String,
+    topicTitle: String,
+    words: List<SampleWord>,
+    favoriteWordIds: Set<String> = emptySet(),
+    onToggleFavorite: (wordId: String, isFavorite: Boolean) -> Unit,
+    onStartQuiz: (topicId: String) -> Unit,
+    onBack: () -> Unit,
+) {
+    if (words.isEmpty()) {
+        Scaffold(
+            topBar = {
+                ScreenHeader(
+                    title = topicTitle,
+                    onBack = onBack,
+                )
+            },
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(WordStepSpacing.screen),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = "Chủ đề này chưa có từ vựng để học.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                WordStepPrimaryButton(
+                    label = "Quay lại",
+                    onClick = onBack,
+                )
+            }
+        }
+        return
+    }
+
+    var currentIndex by rememberSaveable(topicId) { mutableIntStateOf(0) }
+    val safeIndex = currentIndex.coerceIn(0, words.lastIndex)
+    var revealed by rememberSaveable(topicId, safeIndex) { mutableStateOf(false) }
+
+    val word = words[safeIndex]
+    // TODO(P3): Thay sang word.id ngay khi P5 merge model Word vào main
+    val wordId = "$topicId-${word.english.lowercase().replace(" ", "-")}"
+    val isFavorite = wordId in favoriteWordIds
+    val isLastCard = safeIndex == words.lastIndex
+
+    Scaffold(
+        topBar = {
+            ScreenHeader(
+                title = topicTitle,
+                onBack = onBack,
+            )
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(WordStepSpacing.screen),
+            verticalArrangement = Arrangement.spacedBy(WordStepSpacing.regular),
+        ) {
+            LessonProgress(
+                progress = (safeIndex + 1f) / words.size.toFloat(),
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "FLASHCARD • ${safeIndex + 1}/${words.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                TextButton(
+                    onClick = { onToggleFavorite(wordId, !isFavorite) },
+                ) {
+                    Text(
+                        text = if (isFavorite) "♥ Đã yêu thích" else "♡ Yêu thích",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (isFavorite) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+            }
+
+            WordStepCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .clickable { revealed = !revealed },
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                ) {
+                    if (!revealed) {
+                        Text(
+                            text = word.english,
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            text = "Chạm thẻ hoặc bấm nút để xem nghĩa",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            text = "↻",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    } else {
+                        if (word.art.isNotBlank()) {
+                            Text(
+                                text = word.art,
+                                style = MaterialTheme.typography.displayLarge,
+                            )
+                        }
+                        Text(
+                            text = word.vietnamese,
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center,
+                        )
+                        if (word.example.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    text = "\"${word.example}\"",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontStyle = FontStyle.Italic,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(12.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedButton(
+                    onClick = { currentIndex = previousCardIndex(safeIndex) },
+                    enabled = safeIndex > 0,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(text = "← Từ trước")
+                }
+
+                OutlinedButton(
+                    onClick = { revealed = !revealed },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(text = if (revealed) "Ẩn nghĩa" else "Xem nghĩa")
+                }
+            }
+
+            WordStepPrimaryButton(
+                label = if (isLastCard) "Làm Quiz chủ đề này" else "Từ tiếp theo →",
+                onClick = {
+                    if (isLastCard) {
+                        onStartQuiz(topicId)
+                    } else {
+                        currentIndex = nextCardIndex(safeIndex, words.size)
+                    }
+                },
+            )
+        }
+    }
+}
+
 internal fun nextCardIndex(currentIndex: Int, totalCount: Int): Int {
     if (totalCount <= 0) return 0
     return (currentIndex + 1).coerceAtMost(totalCount - 1)
@@ -38,154 +240,4 @@ internal fun nextCardIndex(currentIndex: Int, totalCount: Int): Int {
 
 internal fun previousCardIndex(currentIndex: Int): Int {
     return (currentIndex - 1).coerceAtLeast(0)
-}
-
-@Composable
-internal fun FlashcardScreen(
-    topicId: String,
-    topicTitle: String,
-    words: List<SampleWord>,
-    favoriteWordIds: Set<String> = emptySet(),
-    onToggleFavorite: (wordId: String, isFavorite: Boolean) -> Unit = { _, _ -> },
-    onStartQuiz: (topicId: String) -> Unit,
-    onBack: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(WordStepSpacing.screen),
-        verticalArrangement = Arrangement.spacedBy(WordStepSpacing.regular),
-    ) {
-        if (words.isEmpty()) {
-            ScreenHeader(topicTitle, onBack)
-            WordStepCard {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(WordStepSpacing.regular),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(WordStepSpacing.small),
-                ) {
-                    Text(
-                        text = "Chủ đề này chưa có từ vựng để học.",
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        text = "Vui lòng quay lại và chọn chủ đề khác.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-            WordStepPrimaryButton("Quay lại", onBack)
-            return@Column
-        }
-
-        var index by rememberSaveable(topicId) { mutableIntStateOf(0) }
-        val safeIndex = index.coerceIn(0, words.lastIndex)
-        var revealed by rememberSaveable(topicId, safeIndex) { mutableStateOf(false) }
-
-        val word = words[safeIndex]
-        val wordId = "$topicId-${word.english.lowercase().replace(" ", "-")}"
-        var isFavorite by rememberSaveable(wordId, favoriteWordIds.contains(wordId)) {
-            mutableStateOf(favoriteWordIds.contains(wordId))
-        }
-
-        ScreenHeader(topicTitle, onBack, "${safeIndex + 1}/${words.size}")
-        LessonProgress((safeIndex + 1f) / words.size)
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = "FLASHCARD",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            TextButton(
-                onClick = {
-                    val nextState = !isFavorite
-                    isFavorite = nextState
-                    onToggleFavorite(wordId, nextState)
-                },
-            ) {
-                Text(
-                    text = if (isFavorite) "♥ Đã yêu thích" else "♡ Yêu thích",
-                    color = if (isFavorite) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-            }
-        }
-
-        WordStepCard(onClick = { revealed = !revealed }) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 260.dp)
-                    .padding(WordStepSpacing.regular),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-            ) {
-                Text(word.art, style = MaterialTheme.typography.displayLarge)
-                Text(
-                    text = if (revealed) word.vietnamese else word.english,
-                    style = MaterialTheme.typography.displayMedium,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = if (revealed) word.example else "Chạm thẻ hoặc bấm nút để xem nghĩa",
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = "↻",
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(WordStepSpacing.small),
-        ) {
-            OutlinedButton(
-                onClick = { index = previousCardIndex(safeIndex) },
-                enabled = safeIndex > 0,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 50.dp),
-                shape = RoundedCornerShape(14.dp),
-            ) {
-                Text("← Từ trước")
-            }
-            OutlinedButton(
-                onClick = { revealed = !revealed },
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 50.dp),
-                shape = RoundedCornerShape(14.dp),
-            ) {
-                Text(if (revealed) "Xem tiếng Anh" else "Xem nghĩa")
-            }
-        }
-
-        if (safeIndex < words.lastIndex) {
-            WordStepPrimaryButton("Từ tiếp theo →", {
-                index = nextCardIndex(safeIndex, words.size)
-            })
-        } else {
-            WordStepPrimaryButton("Làm Quiz chủ đề này", {
-                onStartQuiz(topicId)
-            })
-        }
-    }
 }
