@@ -8,7 +8,7 @@ import com.nhom3.wordstep.data.model.QuizAttemptSummary
 import com.nhom3.wordstep.data.model.QuizSubmission
 import com.nhom3.wordstep.data.model.Topic
 import com.nhom3.wordstep.data.model.Word
-import com.nhom3.wordstep.data.model.summarizeQuizSubmission
+import com.nhom3.wordstep.data.model.validateAndSummarizeQuizSubmission
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,8 +32,10 @@ interface WordStepRepository {
 
 /**
  * Early foundation repository using [WordStepSeedData] and [SharedPreferences]
- * for favorite word IDs. Room persistence for words and quiz attempts will be
- * plugged in once the Room Gradle dependency is coordinated with P1.
+ * for favorite word IDs. Use [getInstance] so all screens share one synchronized
+ * repository instance; direct instances also stay synced via [SharedPreferences].
+ * Room persistence for words and quiz attempts will be plugged in once the
+ * Room Gradle dependency is coordinated with P1.
  */
 class LocalWordStepRepository(
     context: Context,
@@ -46,6 +48,17 @@ class LocalWordStepRepository(
     private val wordsFlow = MutableStateFlow(WordStepSeedData.words)
     private val favoriteIdsFlow = MutableStateFlow(loadFavoriteIds())
     private val quizResultsFlow = MutableStateFlow<List<QuizAttemptResult>>(emptyList())
+
+    private val preferenceListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == KEY_FAVORITE_WORD_IDS) {
+                favoriteIdsFlow.value = loadFavoriteIds()
+            }
+        }
+
+    init {
+        prefs.registerOnSharedPreferenceChangeListener(preferenceListener)
+    }
 
     override fun observeTopics(): Flow<List<Topic>> = topicsFlow.asStateFlow()
 
@@ -65,27 +78,48 @@ class LocalWordStepRepository(
         }
 
     override suspend fun setFavorite(wordId: String, isFavorite: Boolean) {
-        val updated = favoriteIdsFlow.value.toMutableSet().apply {
-            if (isFavorite) add(wordId) else remove(wordId)
+        if (wordId.isBlank()) return
+        synchronized(prefsLock) {
+            val current = loadFavoriteIds().toMutableSet()
+            if (isFavorite) current.add(wordId) else current.remove(wordId)
+            val snapshot = current.toSet()
+            saveFavoriteIds(snapshot)
+            favoriteIdsFlow.value = snapshot
         }
-        saveFavoriteIds(updated)
-        favoriteIdsFlow.value = updated
     }
 
     override suspend fun toggleFavorite(wordId: String) {
-        val isCurrentlyFavorite = wordId in favoriteIdsFlow.value
-        setFavorite(wordId, !isCurrentlyFavorite)
+        if (wordId.isBlank()) return
+        synchronized(prefsLock) {
+            val current = loadFavoriteIds().toMutableSet()
+            if (!current.add(wordId)) {
+                current.remove(wordId)
+            }
+            val snapshot = current.toSet()
+            saveFavoriteIds(snapshot)
+            favoriteIdsFlow.value = snapshot
+        }
     }
 
     override suspend fun submitQuiz(submission: QuizSubmission): Result<QuizAttemptResult> =
         runCatching {
-            require(submission.topicId.isNotBlank()) { "topicId must not be blank" }
-            require(submission.answers.isNotEmpty()) { "Quiz submission must contain at least one answer" }
-            val result = summarizeQuizSubmission(
+            require(topicsFlow.value.any { it.id == submission.topicId }) {
+                "Unknown topicId: ${submission.topicId}"
+            }
+            val validTopicWordIds = wordsFlow.value
+                .asSequence()
+                .filter { it.topicId == submission.topicId }
+                .map { it.id }
+                .toSet()
+
+            val result = validateAndSummarizeQuizSubmission(
                 submission = submission,
+                validTopicWordIds = validTopicWordIds,
                 attemptId = "attempt-${UUID.randomUUID()}",
             )
-            quizResultsFlow.value = listOf(result) + quizResultsFlow.value
+            synchronized(quizLock) {
+                quizResultsFlow.value = listOf(result) + quizResultsFlow.value
+            }
             result
         }
 
@@ -109,11 +143,24 @@ class LocalWordStepRepository(
         prefs.getStringSet(KEY_FAVORITE_WORD_IDS, emptySet())?.toSet() ?: emptySet()
 
     private fun saveFavoriteIds(ids: Set<String>) {
-        prefs.edit().putStringSet(KEY_FAVORITE_WORD_IDS, ids.toSet()).apply()
+        prefs.edit().putStringSet(KEY_FAVORITE_WORD_IDS, HashSet(ids)).apply()
     }
 
     companion object {
         private const val PREFS_NAME = "wordstep_favorites"
         private const val KEY_FAVORITE_WORD_IDS = "favorite_word_ids"
+
+        private val prefsLock = Any()
+        private val quizLock = Any()
+
+        @Volatile
+        private var instance: LocalWordStepRepository? = null
+
+        fun getInstance(context: Context): LocalWordStepRepository =
+            instance ?: synchronized(this) {
+                instance ?: LocalWordStepRepository(context.applicationContext).also {
+                    instance = it
+                }
+            }
     }
 }

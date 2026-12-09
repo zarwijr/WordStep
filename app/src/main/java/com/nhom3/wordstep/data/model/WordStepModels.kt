@@ -57,6 +57,38 @@ data class QuizAttemptSummary(
     val completedAt: Long,
 )
 
+const val REQUIRED_QUIZ_QUESTION_COUNT = 5
+
+fun validateAndSummarizeQuizSubmission(
+    submission: QuizSubmission,
+    validTopicWordIds: Set<String>,
+    attemptId: String,
+    completedAt: Long = System.currentTimeMillis(),
+): QuizAttemptResult {
+    require(submission.topicId.isNotBlank()) { "topicId must not be blank" }
+    require(validTopicWordIds.isNotEmpty()) { "Topic '${submission.topicId}' has no registered words" }
+    require(submission.answers.size == REQUIRED_QUIZ_QUESTION_COUNT) {
+        "Quiz submission must contain exactly $REQUIRED_QUIZ_QUESTION_COUNT answers, got ${submission.answers.size}"
+    }
+    require(submission.answers.all { it.wordId.isNotBlank() && it.selectedOptionId.isNotBlank() }) {
+        "Every quiz answer must have non-blank wordId and selectedOptionId"
+    }
+    val submittedWordIds = submission.answers.map { it.wordId }
+    require(submittedWordIds.distinct().size == submittedWordIds.size) {
+        "Quiz submission must not contain duplicate wordIds"
+    }
+    val invalidWordIds = submittedWordIds.filterNot { it in validTopicWordIds }
+    require(invalidWordIds.isEmpty()) {
+        "Quiz submission contains words not belonging to topic '${submission.topicId}': $invalidWordIds"
+    }
+
+    return summarizeQuizSubmission(
+        submission = submission,
+        attemptId = attemptId,
+        completedAt = completedAt,
+    )
+}
+
 fun summarizeQuizSubmission(
     submission: QuizSubmission,
     attemptId: String,
