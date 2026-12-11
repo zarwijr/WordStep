@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -26,37 +25,13 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.nhom3.wordstep.data.model.QuizQuestion
+import com.nhom3.wordstep.data.model.QuizSubmission
+import com.nhom3.wordstep.data.model.QuizSubmittedAnswer
 import com.nhom3.wordstep.ui.ScreenHeader
 import com.nhom3.wordstep.ui.WordStepCard
 import com.nhom3.wordstep.ui.WordStepPrimaryButton
 import com.nhom3.wordstep.ui.theme.WordStepSpacing
-
-/** A stable identifier and its learner-visible label. */
-data class QuizOption(
-    val optionId: String,
-    val text: String,
-)
-
-/** One question based on a distinct vocabulary word. */
-data class QuizQuestion(
-    val wordId: String,
-    val prompt: String,
-    val options: List<QuizOption>,
-    val correctOptionId: String,
-)
-
-/** One answer as submitted by the learner. */
-data class QuizSubmittedAnswer(
-    val wordId: String,
-    val selectedOptionId: String,
-    val isCorrect: Boolean,
-)
-
-/** Payload passed to the owner of the quiz flow (P1/P5 integration). */
-data class QuizSubmission(
-    val topicId: String,
-    val answers: List<QuizSubmittedAnswer>,
-)
 
 /**
  * P4 UI contract. This composable does not navigate or access Room.
@@ -86,7 +61,6 @@ fun QuizScreen(
 
     val question = questions[questionIndex]
     val selectedOptionId = selectedOptionIds[questionIndex].ifBlank { null }
-    val selectedOption = question.options.firstOrNull { it.optionId == selectedOptionId }
     val isCorrect = selectedOptionId != null && selectedOptionId == question.correctOptionId
     val correctOption = question.options.first { it.optionId == question.correctOptionId }
     val scheme = MaterialTheme.colorScheme
