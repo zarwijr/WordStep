@@ -1,6 +1,8 @@
 package com.nhom3.wordstep
 
 import android.net.Uri
+import android.os.Bundle
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -11,6 +13,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -38,17 +44,33 @@ import com.nhom3.wordstep.ui.WordStepCard
 import com.nhom3.wordstep.ui.WordStepPrimaryButton
 import com.nhom3.wordstep.ui.WordStepSecondaryButton
 import com.nhom3.wordstep.ui.theme.WordStepSpacing
+import com.nhom3.wordstep.ui.flashcard.FlashcardScreen
+import com.nhom3.wordstep.ui.quiz.QuizOption
+import com.nhom3.wordstep.ui.quiz.QuizQuestion
+import com.nhom3.wordstep.ui.quiz.QuizResultScreen
+import com.nhom3.wordstep.ui.quiz.QuizReviewWord
+import com.nhom3.wordstep.ui.quiz.QuizScreen
+import com.nhom3.wordstep.ui.quiz.calculateQuizScore
+import kotlin.random.Random
 
 private data class Topic(
     val id: String, val title: String, val english: String, val art: String,
     val accent: Color, val words: List<SampleWord>,
 )
 
+private const val FOOD_DEMO_TOPIC = "food-drinks"
+private const val FOOD_DEMO_SCORE = "foodDemoScore"
+private const val DEMO_CORRECT_COUNT = "correctCount"
+private const val DEMO_TOTAL = "totalQuestions"
+private const val DEMO_WRONG_WORD_IDS = "wrongWordIds"
+
 private val topics = listOf(
-    Topic("food-drinks", "Đồ ăn và thức uống", "Food & Drinks", "🍎", Color(0xFFFBE2D8), listOf(
+    Topic(FOOD_DEMO_TOPIC, "Đồ ăn và thức uống", "Food & Drinks", "🍎", Color(0xFFFBE2D8), listOf(
         SampleWord("Apple", "Quả táo", "I eat an apple.", "🍎"),
         SampleWord("Bread", "Bánh mì", "I buy bread.", "🍞"),
         SampleWord("Milk", "Sữa", "I drink milk.", "🥛"),
+        SampleWord("Rice", "Cơm", "I eat rice for lunch.", "🍚"),
+        SampleWord("Water", "Nước", "I drink water every day.", "💧"),
     )),
     Topic("daily-life", "Đời sống hằng ngày", "Daily Life", "🏠", Color(0xFFF4EACB), listOf(
         SampleWord("Home", "Nhà", "I go home after school.", "🏠"),
@@ -68,6 +90,7 @@ private const val SAMPLE_RESULT = "sampleResult"
 internal fun WordStepApp() {
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
+    val demoFavorites = rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
@@ -103,39 +126,105 @@ internal fun WordStepApp() {
                     WordStepPrimaryButton("Chọn chủ đề", { nav.navigate("topics") })
                 }
             }
-            topicScreen("words") { topic ->
+            topicScreen("words") { topic, _ ->
                 ContentPage {
                     ScreenHeader(topic.title, { nav.popBackStack() })
                     Text("Danh sách từ mẫu", style = MaterialTheme.typography.titleLarge)
                     WordListPreview(topic.words) { nav.navigate(topicRoute("flashcards", topic.id)) }
                 }
             }
-            topicScreen("flashcards") { topic ->
-                ContentPage {
-                    FlashcardPreview(topic.title, topic.words, { nav.popBackStack() }) {
-                        nav.navigate(topicRoute("quiz", topic.id))
-                    }
-                }
-            }
-            topicScreen("quiz") { topic ->
-                ContentPage {
-                    val answers = topic.words.map { it.vietnamese }.let { listOf(it[1], it[0], it[2], "Không biết") }
-                    QuizPreview(topic.words.first(), answers, { nav.popBackStack() }) { correct ->
-                        nav.currentBackStackEntry?.savedStateHandle?.set(SAMPLE_RESULT, correct)
-                        nav.navigate(topicRoute("result", topic.id))
-                    }
-                }
-            }
-            topicScreen("result") { topic ->
-                ContentPage {
-                    ResultPreview(
-                        correct = nav.previousBackStackEntry?.savedStateHandle?.get<Boolean>(SAMPLE_RESULT),
-                        onRetry = {
-                            nav.popBackStack(topicRoute("flashcards", topic.id), inclusive = true)
-                            nav.navigate(topicRoute("flashcards", topic.id))
+            topicScreen("flashcards") { topic, _ ->
+                if (topic.id == FOOD_DEMO_TOPIC) {
+                    FlashcardScreen(
+                        topicId = topic.id,
+                        topicTitle = topic.title,
+                        words = topic.words,
+                        favoriteWordIds = demoFavorites.value.toSet(),
+                        onToggleFavorite = { wordId, isFavorite ->
+                            val ids = demoFavorites.value.toMutableSet()
+                            if (isFavorite) ids.add(wordId) else ids.remove(wordId)
+                            demoFavorites.value = ArrayList(ids)
                         },
-                        onHome = { nav.popBackStack("home", inclusive = false) },
+                        onStartQuiz = { nav.navigate(topicRoute("quiz", it)) { launchSingleTop = true } },
+                        onBack = { nav.popBackStack() },
                     )
+                } else {
+                    ContentPage {
+                        FlashcardPreview(topic.title, topic.words, { nav.popBackStack() }) {
+                            nav.navigate(topicRoute("quiz", topic.id))
+                        }
+                    }
+                }
+            }
+            topicScreen("quiz") { topic, entry ->
+                ContentPage {
+                    if (topic.id == FOOD_DEMO_TOPIC) {
+                        val questions = remember(topic) { foodDemoQuestions(topic) }
+                        QuizScreen(
+                            topicId = topic.id,
+                            questions = questions,
+                            onBack = { nav.popBackStack() },
+                            onSubmit = submit@{ submission ->
+                                if (nav.currentBackStackEntry != entry || submission.topicId != topic.id) {
+                                    return@submit
+                                }
+                                val score = calculateQuizScore(submission.answers)
+                                entry.savedStateHandle[FOOD_DEMO_SCORE] = Bundle().apply {
+                                    putInt(DEMO_CORRECT_COUNT, score.correctCount)
+                                    putInt(DEMO_TOTAL, score.totalQuestions)
+                                    putStringArrayList(DEMO_WRONG_WORD_IDS, ArrayList(score.wrongWordIds))
+                                }
+                                nav.navigate(topicRoute("result", topic.id)) { launchSingleTop = true }
+                            },
+                        )
+                    } else {
+                        val meanings = topic.words.map { it.vietnamese }
+                        val answers = listOf(meanings[1], meanings[0], meanings[2], "Không biết")
+                        QuizPreview(topic.words.first(), answers, { nav.popBackStack() }) { correct ->
+                            entry.savedStateHandle[SAMPLE_RESULT] = correct
+                            nav.navigate(topicRoute("result", topic.id)) { launchSingleTop = true }
+                        }
+                    }
+                }
+            }
+            topicScreen("result") { topic, _ ->
+                val onRetry: () -> Unit = {
+                    val flashcards = topicRoute("flashcards", topic.id)
+                    nav.navigate(flashcards) {
+                        popUpTo(flashcards) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+                val onHome: () -> Unit = { nav.popBackStack("home", inclusive = false) }
+                val quizEntry = nav.previousBackStackEntry
+                ContentPage {
+                    if (topic.id == FOOD_DEMO_TOPIC) {
+                        BackHandler(onBack = onRetry)
+                        val score = quizEntry?.savedStateHandle?.get<Bundle>(FOOD_DEMO_SCORE)
+                        if (score == null) {
+                            ScreenHeader("Kết quả", onHome)
+                            WordStepCard { Text("Chưa có kết quả. Hãy bắt đầu lại bài học.") }
+                            WordStepPrimaryButton("Học lại", onRetry)
+                        } else {
+                            val wordsById = topic.words.associateBy { demoWordId(topic.id, it) }
+                            val wrongWords = score.getStringArrayList(DEMO_WRONG_WORD_IDS).orEmpty().mapNotNull { id ->
+                                wordsById[id]?.let { QuizReviewWord(id, it.english, it.vietnamese) }
+                            }
+                            QuizResultScreen(
+                                correctCount = score.getInt(DEMO_CORRECT_COUNT),
+                                totalQuestions = score.getInt(DEMO_TOTAL),
+                                wrongWords = wrongWords,
+                                onRetry = onRetry,
+                                onHome = onHome,
+                            )
+                        }
+                    } else {
+                        ResultPreview(
+                            correct = quizEntry?.savedStateHandle?.get<Boolean>(SAMPLE_RESULT),
+                            onRetry = onRetry,
+                            onHome = onHome,
+                        )
+                    }
                 }
             }
             composable("settings") { entry ->
@@ -259,12 +348,31 @@ private fun TopicBadge(topic: Topic, size: Int) {
 
 private fun topicRoute(screen: String, topicId: String): String = "$screen/${Uri.encode(topicId)}"
 
-private fun NavGraphBuilder.topicScreen(screen: String, content: @Composable (Topic) -> Unit) {
-    composable("$screen/{topicId}", arguments = listOf(navArgument("topicId") { type = NavType.StringType })) {
-        val topic = topics.firstOrNull { topic -> topic.id == it.arguments?.getString("topicId") }
+private fun demoWordId(topicId: String, word: SampleWord): String =
+    "$topicId-${word.english.lowercase().replace(" ", "-")}"
+
+private fun foodDemoQuestions(topic: Topic): List<QuizQuestion> =
+    topic.words.mapIndexed { index, word ->
+        val options = listOf(word) + topic.words.filterNot { it == word }.take(3)
+        QuizQuestion(
+            wordId = demoWordId(topic.id, word),
+            prompt = word.english,
+            options = options.shuffled(Random(index)).map { option ->
+                QuizOption(demoWordId(topic.id, option), option.vietnamese)
+            },
+            correctOptionId = demoWordId(topic.id, word),
+        )
+    }
+
+private fun NavGraphBuilder.topicScreen(
+    screen: String,
+    content: @Composable (Topic, NavBackStackEntry) -> Unit,
+) {
+    composable("$screen/{topicId}", arguments = listOf(navArgument("topicId") { type = NavType.StringType })) { entry ->
+        val topic = topics.firstOrNull { it.id == entry.arguments?.getString("topicId") }
         if (topic == null) {
             ContentPage { WordStepCard { Text("Chủ đề này hiện chưa có dữ liệu.") } }
-        } else content(topic)
+        } else content(topic, entry)
     }
 }
 
