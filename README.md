@@ -8,6 +8,22 @@ Khung Android cho P1, dùng Jetpack Compose, Material 3 và Navigation Compose. 
 
 [Xem hướng dẫn clone, đồng bộ nhánh, gửi Pull Request và nhận cập nhật](docs/HUONG_DAN_GITHUB.md).
 
+## Kiểm thử danh mục từ vựng
+
+Unit test nằm tại `app/src/test/java/com/nhom3/wordstep/data/content/VocabularyCatalogTest.kt` và được Gradle tự phát hiện; không cần script riêng hoặc cài `kotlinc`.
+
+```bash
+# Chạy riêng kiểm thử catalog và buộc chạy lại
+./gradlew :app:testDebugUnitTest --tests 'com.nhom3.wordstep.data.content.VocabularyCatalogTest' --rerun-tasks
+
+# Chạy toàn bộ unit test, build debug và lint
+./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
+```
+
+Báo cáo HTML: `app/build/reports/tests/testDebugUnitTest/index.html`.
+Kết quả XML: `app/build/test-results/testDebugUnitTest/TEST-com.nhom3.wordstep.data.content.VocabularyCatalogTest.xml`.
+Cần môi trường JDK/Android SDK như khi build app; unit test catalog không cần emulator. Đây là một test JUnit giữ các điều kiện kiểm tra của chương trình catalog cũ, không phải bộ 21 test trên bản sao review PR.
+
 ## Giao diện chung
 
 [Xem đặc tả UI WordStep v1](docs/THIET_KE_UI_WORDSTEP.md).
