@@ -2,6 +2,11 @@ package com.nhom3.wordstep.data.repository
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.nhom3.wordstep.data.local.QuizAttemptEntity
+import com.nhom3.wordstep.data.local.TopicEntity
+import com.nhom3.wordstep.data.local.WordEntity
+import com.nhom3.wordstep.data.local.WordStepDao
+import com.nhom3.wordstep.data.local.WordStepDatabase
 import com.nhom3.wordstep.data.local.WordStepSeedData
 import com.nhom3.wordstep.data.model.QuizAttemptResult
 import com.nhom3.wordstep.data.model.QuizAttemptSummary
@@ -9,10 +14,17 @@ import com.nhom3.wordstep.data.model.QuizSubmission
 import com.nhom3.wordstep.data.model.Topic
 import com.nhom3.wordstep.data.model.Word
 import com.nhom3.wordstep.data.model.validateAndSummarizeQuizSubmission
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 
 interface WordStepRepository {
@@ -30,24 +42,17 @@ interface WordStepRepository {
     fun observeQuizHistory(): Flow<List<QuizAttemptSummary>>
 }
 
-/**
- * Early foundation repository using [WordStepSeedData] and [SharedPreferences]
- * for favorite word IDs. Use [getInstance] so all screens share one synchronized
- * repository instance; direct instances also stay synced via [SharedPreferences].
- * Room persistence for words and quiz attempts will be plugged in once the
- * Room Gradle dependency is coordinated with P1.
- */
-class LocalWordStepRepository(
+class RoomWordStepRepository(
     context: Context,
+    private val dao: WordStepDao = WordStepDatabase.getInstance(context).wordStepDao(),
 ) : WordStepRepository {
 
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val topicsFlow = MutableStateFlow(WordStepSeedData.topics)
-    private val wordsFlow = MutableStateFlow(WordStepSeedData.words)
+    private val seedMutex = Mutex()
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val favoriteIdsFlow = MutableStateFlow(loadFavoriteIds())
-    private val quizResultsFlow = MutableStateFlow<List<QuizAttemptResult>>(emptyList())
 
     private val preferenceListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -58,23 +63,30 @@ class LocalWordStepRepository(
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(preferenceListener)
+        ioScope.launch { ensureSeeded() }
     }
 
-    override fun observeTopics(): Flow<List<Topic>> = topicsFlow.asStateFlow()
+    override fun observeTopics(): Flow<List<Topic>> =
+        dao.observeTopics().map { list -> list.map { it.toModel() } }
 
     override fun observeWordsByTopic(topicId: String): Flow<List<Word>> =
-        wordsFlow.map { list -> list.filter { it.topicId == topicId } }
+        dao.observeWordsByTopic(topicId).map { list -> list.map { it.toModel() } }
 
     override suspend fun getWordsByIds(wordIds: List<String>): List<Word> {
-        val lookup = wordsFlow.value.associateBy { it.id }
+        if (wordIds.isEmpty()) return emptyList()
+        ensureSeeded()
+        val lookup = dao.getWordsByIds(wordIds).associate { it.id to it.toModel() }
         return wordIds.mapNotNull { lookup[it] }
     }
 
     override fun observeFavoriteWordIds(): Flow<Set<String>> = favoriteIdsFlow.asStateFlow()
 
     override fun observeFavoriteWords(): Flow<List<Word>> =
-        favoriteIdsFlow.map { ids ->
-            wordsFlow.value.filter { it.id in ids }
+        combine(dao.observeAllWords(), favoriteIdsFlow) { words, favoriteIds ->
+            words.asSequence()
+                .filter { it.id in favoriteIds }
+                .map { it.toModel() }
+                .toList()
         }
 
     override suspend fun setFavorite(wordId: String, isFavorite: Boolean) {
@@ -103,41 +115,69 @@ class LocalWordStepRepository(
 
     override suspend fun submitQuiz(submission: QuizSubmission): Result<QuizAttemptResult> =
         runCatching {
-            require(topicsFlow.value.any { it.id == submission.topicId }) {
+            ensureSeeded()
+            require(dao.topicExists(submission.topicId)) {
                 "Unknown topicId: ${submission.topicId}"
             }
-            val validTopicWordIds = wordsFlow.value
-                .asSequence()
-                .filter { it.topicId == submission.topicId }
-                .map { it.id }
-                .toSet()
-
+            val validTopicWordIds = dao.getWordIdsByTopic(submission.topicId).toSet()
             val result = validateAndSummarizeQuizSubmission(
                 submission = submission,
                 validTopicWordIds = validTopicWordIds,
                 attemptId = "attempt-${UUID.randomUUID()}",
             )
-            synchronized(quizLock) {
-                quizResultsFlow.value = listOf(result) + quizResultsFlow.value
-            }
+            dao.insertQuizAttempt(
+                QuizAttemptEntity(
+                    attemptId = result.attemptId,
+                    topicId = result.topicId,
+                    correctCount = result.correctCount,
+                    totalQuestions = result.totalQuestions,
+                    wrongWordIdsCsv = result.wrongWordIds.joinToString(","),
+                    completedAt = result.completedAt,
+                ),
+            )
             result
         }
 
-    override suspend fun getQuizAttemptResult(attemptId: String): QuizAttemptResult? =
-        quizResultsFlow.value.firstOrNull { it.attemptId == attemptId }
+    override suspend fun getQuizAttemptResult(attemptId: String): QuizAttemptResult? {
+        ensureSeeded()
+        return dao.getQuizAttemptById(attemptId)?.toResult()
+    }
 
     override fun observeQuizHistory(): Flow<List<QuizAttemptSummary>> =
-        quizResultsFlow.map { results ->
-            results.map {
-                QuizAttemptSummary(
-                    attemptId = it.attemptId,
-                    topicId = it.topicId,
-                    correctCount = it.correctCount,
-                    totalQuestions = it.totalQuestions,
-                    completedAt = it.completedAt,
+        dao.observeQuizAttempts().map { list -> list.map { it.toSummary() } }
+
+    suspend fun ensureSeeded() {
+        seedMutex.withLock {
+            if (dao.countTopics() >= WordStepSeedData.topics.size &&
+                dao.countWords() >= WordStepSeedData.words.size
+            ) {
+                return
+            }
+            val topicEntities = WordStepSeedData.topics.mapIndexed { index, topic ->
+                TopicEntity(
+                    id = topic.id,
+                    titleVi = topic.titleVi,
+                    titleEn = topic.titleEn,
+                    icon = topic.icon,
+                    displayOrder = index,
                 )
             }
+            val wordEntities = WordStepSeedData.words.mapIndexed { index, word ->
+                WordEntity(
+                    id = word.id,
+                    topicId = word.topicId,
+                    english = word.english,
+                    vietnamese = word.vietnamese,
+                    exampleSentence = word.exampleSentence,
+                    exampleVi = word.exampleVi,
+                    icon = word.icon,
+                    sortOrder = index,
+                )
+            }
+            dao.insertTopics(topicEntities)
+            dao.insertWords(wordEntities)
         }
+    }
 
     private fun loadFavoriteIds(): Set<String> =
         prefs.getStringSet(KEY_FAVORITE_WORD_IDS, emptySet())?.toSet() ?: emptySet()
@@ -151,16 +191,20 @@ class LocalWordStepRepository(
         private const val KEY_FAVORITE_WORD_IDS = "favorite_word_ids"
 
         private val prefsLock = Any()
-        private val quizLock = Any()
 
         @Volatile
-        private var instance: LocalWordStepRepository? = null
+        private var instance: RoomWordStepRepository? = null
 
-        fun getInstance(context: Context): LocalWordStepRepository =
+        fun getInstance(context: Context): RoomWordStepRepository =
             instance ?: synchronized(this) {
-                instance ?: LocalWordStepRepository(context.applicationContext).also {
+                instance ?: RoomWordStepRepository(context.applicationContext).also {
                     instance = it
                 }
             }
     }
+}
+
+object LocalWordStepRepository {
+    fun getInstance(context: Context): WordStepRepository =
+        RoomWordStepRepository.getInstance(context)
 }
