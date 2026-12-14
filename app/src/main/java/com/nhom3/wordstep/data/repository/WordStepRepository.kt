@@ -2,6 +2,7 @@ package com.nhom3.wordstep.data.repository
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.nhom3.wordstep.data.local.QuizAnswerEntity
 import com.nhom3.wordstep.data.local.QuizAttemptEntity
 import com.nhom3.wordstep.data.local.TopicEntity
 import com.nhom3.wordstep.data.local.WordEntity
@@ -11,6 +12,7 @@ import com.nhom3.wordstep.data.local.WordStepSeedData
 import com.nhom3.wordstep.data.model.QuizAttemptResult
 import com.nhom3.wordstep.data.model.QuizAttemptSummary
 import com.nhom3.wordstep.data.model.QuizSubmission
+import com.nhom3.wordstep.data.model.QuizSubmittedAnswer
 import com.nhom3.wordstep.data.model.Topic
 import com.nhom3.wordstep.data.model.Word
 import com.nhom3.wordstep.data.model.validateAndSummarizeQuizSubmission
@@ -39,19 +41,20 @@ interface WordStepRepository {
 
     suspend fun submitQuiz(submission: QuizSubmission): Result<QuizAttemptResult>
     suspend fun getQuizAttemptResult(attemptId: String): QuizAttemptResult?
+    suspend fun getQuizAnswers(attemptId: String): List<QuizSubmittedAnswer>
     fun observeQuizHistory(): Flow<List<QuizAttemptSummary>>
 }
 
-class RoomWordStepRepository(
-    context: Context,
-    private val dao: WordStepDao = WordStepDatabase.getInstance(context).wordStepDao(),
-) : WordStepRepository {
+interface FavoritesStore {
+    fun observeFavoriteIds(): Flow<Set<String>>
+    fun setFavorite(wordId: String, isFavorite: Boolean)
+    fun toggleFavorite(wordId: String)
+}
 
+class SharedPrefsFavoritesStore(context: Context) : FavoritesStore {
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val seedMutex = Mutex()
-    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val favoriteIdsFlow = MutableStateFlow(loadFavoriteIds())
 
     private val preferenceListener =
@@ -63,7 +66,67 @@ class RoomWordStepRepository(
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(preferenceListener)
-        ioScope.launch { ensureSeeded() }
+    }
+
+    override fun observeFavoriteIds(): Flow<Set<String>> = favoriteIdsFlow.asStateFlow()
+
+    override fun setFavorite(wordId: String, isFavorite: Boolean) {
+        if (wordId.isBlank()) return
+        synchronized(prefsLock) {
+            val current = loadFavoriteIds().toMutableSet()
+            if (isFavorite) current.add(wordId) else current.remove(wordId)
+            val snapshot = current.toSet()
+            saveFavoriteIds(snapshot)
+            favoriteIdsFlow.value = snapshot
+        }
+    }
+
+    override fun toggleFavorite(wordId: String) {
+        if (wordId.isBlank()) return
+        synchronized(prefsLock) {
+            val current = loadFavoriteIds().toMutableSet()
+            if (!current.add(wordId)) {
+                current.remove(wordId)
+            }
+            val snapshot = current.toSet()
+            saveFavoriteIds(snapshot)
+            favoriteIdsFlow.value = snapshot
+        }
+    }
+
+    private fun loadFavoriteIds(): Set<String> =
+        prefs.getStringSet(KEY_FAVORITE_WORD_IDS, emptySet())?.toSet() ?: emptySet()
+
+    private fun saveFavoriteIds(ids: Set<String>) {
+        prefs.edit().putStringSet(KEY_FAVORITE_WORD_IDS, HashSet(ids)).apply()
+    }
+
+    private companion object {
+        const val PREFS_NAME = "wordstep_favorites"
+        const val KEY_FAVORITE_WORD_IDS = "favorite_word_ids"
+        val prefsLock = Any()
+    }
+}
+
+class RoomWordStepRepository internal constructor(
+    private val dao: WordStepDao,
+    private val favoritesStore: FavoritesStore,
+    autoSeedOnInit: Boolean = true,
+) : WordStepRepository {
+
+    constructor(context: Context) : this(
+        dao = WordStepDatabase.getInstance(context).wordStepDao(),
+        favoritesStore = SharedPrefsFavoritesStore(context),
+        autoSeedOnInit = true,
+    )
+
+    private val seedMutex = Mutex()
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    init {
+        if (autoSeedOnInit) {
+            ioScope.launch { ensureSeeded() }
+        }
     }
 
     override fun observeTopics(): Flow<List<Topic>> =
@@ -79,10 +142,10 @@ class RoomWordStepRepository(
         return wordIds.mapNotNull { lookup[it] }
     }
 
-    override fun observeFavoriteWordIds(): Flow<Set<String>> = favoriteIdsFlow.asStateFlow()
+    override fun observeFavoriteWordIds(): Flow<Set<String>> = favoritesStore.observeFavoriteIds()
 
     override fun observeFavoriteWords(): Flow<List<Word>> =
-        combine(dao.observeAllWords(), favoriteIdsFlow) { words, favoriteIds ->
+        combine(dao.observeAllWords(), favoritesStore.observeFavoriteIds()) { words, favoriteIds ->
             words.asSequence()
                 .filter { it.id in favoriteIds }
                 .map { it.toModel() }
@@ -90,27 +153,11 @@ class RoomWordStepRepository(
         }
 
     override suspend fun setFavorite(wordId: String, isFavorite: Boolean) {
-        if (wordId.isBlank()) return
-        synchronized(prefsLock) {
-            val current = loadFavoriteIds().toMutableSet()
-            if (isFavorite) current.add(wordId) else current.remove(wordId)
-            val snapshot = current.toSet()
-            saveFavoriteIds(snapshot)
-            favoriteIdsFlow.value = snapshot
-        }
+        favoritesStore.setFavorite(wordId, isFavorite)
     }
 
     override suspend fun toggleFavorite(wordId: String) {
-        if (wordId.isBlank()) return
-        synchronized(prefsLock) {
-            val current = loadFavoriteIds().toMutableSet()
-            if (!current.add(wordId)) {
-                current.remove(wordId)
-            }
-            val snapshot = current.toSet()
-            saveFavoriteIds(snapshot)
-            favoriteIdsFlow.value = snapshot
-        }
+        favoritesStore.toggleFavorite(wordId)
     }
 
     override suspend fun submitQuiz(submission: QuizSubmission): Result<QuizAttemptResult> =
@@ -125,22 +172,35 @@ class RoomWordStepRepository(
                 validTopicWordIds = validTopicWordIds,
                 attemptId = "attempt-${UUID.randomUUID()}",
             )
-            dao.insertQuizAttempt(
-                QuizAttemptEntity(
-                    attemptId = result.attemptId,
-                    topicId = result.topicId,
-                    correctCount = result.correctCount,
-                    totalQuestions = result.totalQuestions,
-                    wrongWordIdsCsv = result.wrongWordIds.joinToString(","),
-                    completedAt = result.completedAt,
-                ),
+            val attemptEntity = QuizAttemptEntity(
+                attemptId = result.attemptId,
+                topicId = result.topicId,
+                correctCount = result.correctCount,
+                totalQuestions = result.totalQuestions,
+                wrongWordIdsCsv = result.wrongWordIds.joinToString(","),
+                completedAt = result.completedAt,
             )
+            val answerEntities = submission.answers.mapIndexed { index, answer ->
+                QuizAnswerEntity(
+                    attemptId = result.attemptId,
+                    wordId = answer.wordId,
+                    selectedOptionId = answer.selectedOptionId,
+                    isCorrect = answer.isCorrect,
+                    questionOrder = index,
+                )
+            }
+            dao.insertQuizAttemptWithAnswers(attemptEntity, answerEntities)
             result
         }
 
     override suspend fun getQuizAttemptResult(attemptId: String): QuizAttemptResult? {
         ensureSeeded()
         return dao.getQuizAttemptById(attemptId)?.toResult()
+    }
+
+    override suspend fun getQuizAnswers(attemptId: String): List<QuizSubmittedAnswer> {
+        ensureSeeded()
+        return dao.getQuizAnswersByAttemptId(attemptId).map { it.toModel() }
     }
 
     override fun observeQuizHistory(): Flow<List<QuizAttemptSummary>> =
@@ -174,24 +234,11 @@ class RoomWordStepRepository(
                     sortOrder = index,
                 )
             }
-            dao.insertTopics(topicEntities)
-            dao.insertWords(wordEntities)
+            dao.seedCatalog(topicEntities, wordEntities)
         }
     }
 
-    private fun loadFavoriteIds(): Set<String> =
-        prefs.getStringSet(KEY_FAVORITE_WORD_IDS, emptySet())?.toSet() ?: emptySet()
-
-    private fun saveFavoriteIds(ids: Set<String>) {
-        prefs.edit().putStringSet(KEY_FAVORITE_WORD_IDS, HashSet(ids)).apply()
-    }
-
     companion object {
-        private const val PREFS_NAME = "wordstep_favorites"
-        private const val KEY_FAVORITE_WORD_IDS = "favorite_word_ids"
-
-        private val prefsLock = Any()
-
         @Volatile
         private var instance: RoomWordStepRepository? = null
 
