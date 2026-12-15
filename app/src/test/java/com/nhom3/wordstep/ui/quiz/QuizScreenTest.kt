@@ -1,5 +1,8 @@
 package com.nhom3.wordstep.ui.quiz
 
+import com.nhom3.wordstep.data.model.QuizOption
+import com.nhom3.wordstep.data.model.QuizQuestion
+import com.nhom3.wordstep.data.model.QuizSubmittedAnswer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotNull
