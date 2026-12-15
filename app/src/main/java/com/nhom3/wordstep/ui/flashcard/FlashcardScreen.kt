@@ -28,18 +28,18 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.nhom3.wordstep.data.model.Word
 import com.nhom3.wordstep.ui.LessonProgress
-import com.nhom3.wordstep.ui.SampleWord
 import com.nhom3.wordstep.ui.ScreenHeader
 import com.nhom3.wordstep.ui.WordStepCard
 import com.nhom3.wordstep.ui.WordStepPrimaryButton
 import com.nhom3.wordstep.ui.theme.WordStepSpacing
 
 @Composable
-internal fun FlashcardScreen(
+fun FlashcardScreen(
     topicId: String,
     topicTitle: String,
-    words: List<SampleWord>,
+    words: List<Word>,
     favoriteWordIds: Set<String> = emptySet(),
     onToggleFavorite: (wordId: String, isFavorite: Boolean) -> Unit,
     onStartQuiz: (topicId: String) -> Unit,
@@ -83,9 +83,7 @@ internal fun FlashcardScreen(
     var revealed by rememberSaveable(topicId, safeIndex) { mutableStateOf(false) }
 
     val word = words[safeIndex]
-    // TODO(P3): Thay sang word.id ngay khi P5 merge model Word vào main
-    val wordId = "$topicId-${word.english.lowercase().replace(" ", "-")}"
-    val isFavorite = wordId in favoriteWordIds
+    val isFavorite = word.id in favoriteWordIds
     val isLastCard = safeIndex == words.lastIndex
 
     Scaffold(
@@ -119,7 +117,7 @@ internal fun FlashcardScreen(
                 )
 
                 TextButton(
-                    onClick = { onToggleFavorite(wordId, !isFavorite) },
+                    onClick = { onToggleFavorite(word.id, !isFavorite) },
                 ) {
                     Text(
                         text = if (isFavorite) "♥ Đã yêu thích" else "♡ Yêu thích",
@@ -165,9 +163,9 @@ internal fun FlashcardScreen(
                             color = MaterialTheme.colorScheme.primary,
                         )
                     } else {
-                        if (word.art.isNotBlank()) {
+                        if (word.icon.isNotBlank()) {
                             Text(
-                                text = word.art,
+                                text = word.icon,
                                 style = MaterialTheme.typography.displayLarge,
                             )
                         }
@@ -178,19 +176,32 @@ internal fun FlashcardScreen(
                             color = MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.Center,
                         )
-                        if (word.example.isNotBlank()) {
+                        if (word.exampleSentence.isNotBlank()) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text(
-                                    text = "\"${word.example}\"",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontStyle = FontStyle.Italic,
-                                    textAlign = TextAlign.Center,
+                                Column(
                                     modifier = Modifier.padding(12.dp),
-                                )
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = "\"${word.exampleSentence}\"",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontStyle = FontStyle.Italic,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    if (word.exampleVi.isNotBlank()) {
+                                        Text(
+                                            text = word.exampleVi,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center,
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
