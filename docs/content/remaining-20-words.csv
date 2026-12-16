@@ -1,0 +1,21 @@
+wordId,topicId,english,vietnamese,exampleSentence,icon
+daily-life-home,daily-life,home,nhà,I go home after school.,🏠
+daily-life-morning,daily-life,morning,buổi sáng,I study in the morning.,☀️
+daily-life-clock,daily-life,clock,đồng hồ,There is a clock on the wall.,🕒
+daily-life-family,daily-life,family,gia đình,My family eats dinner together.,👪
+daily-life-door,daily-life,door,cửa ra vào,Please close the door.,🚪
+daily-life-bed,daily-life,bed,giường,My bed is next to the window.,🛏️
+daily-life-shirt,daily-life,shirt,áo sơ mi,I wear a blue shirt today.,👕
+daily-life-bus,daily-life,bus,xe buýt,I take the bus to school.,🚌
+daily-life-park,daily-life,park,công viên,We walk in the park every evening.,🌳
+daily-life-sleep,daily-life,sleep,ngủ,I sleep for eight hours every night.,🌙
+school-work-notebook,school-work,notebook,vở ghi,I write new words in my notebook.,📒
+school-work-pencil,school-work,pencil,bút chì,This is my pencil.,✏️
+school-work-desk,school-work,desk,"bàn học, bàn làm việc",My bag is on the desk.,🪑
+school-work-book,school-work,book,quyển sách,I read a book after class.,📖
+school-work-teacher,school-work,teacher,giáo viên,Our teacher helps us learn English.,🧑‍🏫
+school-work-student,school-work,student,"học sinh, sinh viên",She is a student at this school.,🧑‍🎓
+school-work-lesson,school-work,lesson,bài học,The English lesson starts at nine.,📝
+school-work-computer,school-work,computer,máy tính,I use a computer at work.,💻
+school-work-office,school-work,office,văn phòng,My father works in an office.,🏢
+school-work-meeting,school-work,meeting,cuộc họp,We have a meeting on Monday.,🤝
