@@ -1,6 +1,11 @@
 package com.nhom3.wordstep.ui.flashcard
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,10 +53,9 @@ fun FlashcardScreen(
     if (words.isEmpty()) {
         Scaffold(
             topBar = {
-                ScreenHeader(
-                    title = topicTitle,
-                    onBack = onBack,
-                )
+                Box(Modifier.padding(horizontal = WordStepSpacing.screen)) {
+                    ScreenHeader(title = topicTitle, onBack = onBack)
+                }
             },
         ) { innerPadding ->
             Column(
@@ -88,16 +92,18 @@ fun FlashcardScreen(
 
     Scaffold(
         topBar = {
-            ScreenHeader(
-                title = topicTitle,
-                onBack = onBack,
-            )
+            Box(Modifier.padding(horizontal = WordStepSpacing.screen)) {
+                ScreenHeader(title = topicTitle, onBack = onBack)
+            }
         },
     ) { innerPadding ->
+        // Màn hình thấp (xoay ngang): cả trang cuộn được, thẻ giữ chiều cao tối thiểu để không cắt ví dụ.
+        BoxWithConstraints(Modifier.fillMaxSize().padding(innerPadding)) {
+        val cardMinHeight = (maxHeight - 264.dp).coerceAtLeast(280.dp)
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(WordStepSpacing.screen),
             verticalArrangement = Arrangement.spacedBy(WordStepSpacing.regular),
         ) {
@@ -134,12 +140,13 @@ fun FlashcardScreen(
             WordStepCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
+                    .heightIn(min = cardMinHeight)
                     .clickable { revealed = !revealed },
             ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
+                        .heightIn(min = cardMinHeight - 32.dp)
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -240,6 +247,7 @@ fun FlashcardScreen(
                     }
                 },
             )
+        }
         }
     }
 }
