@@ -6,7 +6,7 @@ Branch: `ChuongDN/topics`.
 
 - Đủ ba chủ đề, mỗi chủ đề 10 từ, tổng cộng 30 từ; bảng nội dung bên dưới lấy từ catalog.
 - Hai màn hình độc lập nhận dữ liệu và callback. Không tạo NavController, không truy cập database, không có dữ liệu mẫu riêng trong UI.
-- Theo phạm vi đã thống nhất, **chưa nối vào app chính**. `WordStepApp.kt`, theme, components và model P5 không thay đổi. Dependency bổ sung gồm `debugImplementation` cho Compose Preview và `testImplementation` JUnit 4.13.2; không thêm dependency cho release. App đang mở vẫn hiển thị màn hình mẫu của P1 cho đến khi P1 tích hợp.
+- Sau khi đồng bộ `main`, P1 đã nối `TopicsScreen`, `WordListScreen`, flashcard và repository vào app chính. Nhánh topics giữ preview, test catalog và JSON/CSV của P2; không tự ghi đè phần tích hợp của các thành viên. Dependency preview chỉ dùng debug, JUnit chỉ dùng test.
 - `TopicContent`/`WordContent` là cấu trúc seed thuộc P2, không phải model dùng chung hay Room entity. Khi P5 chốt model, P1/P5/P2 thống nhất adapter hoặc chuyển chữ ký màn hình sang model chung; không tạo thêm một bộ từ riêng cho flashcard/quiz.
 
 ## File bàn giao
@@ -28,7 +28,7 @@ Mở `app/src/debug/java/com/nhom3/wordstep/ui/topics/TopicsPreviews.kt`, chọn
 
 Preview dùng trực tiếp dữ liệu `VocabularyCatalog`, theme và hai màn hình P2; không sao chép dữ liệu. Toàn bộ entry point preview nằm trong `src/debug`; `ui-tooling-preview` và `ui-tooling` chỉ được thêm bằng `debugImplementation` trong `app/build.gradle.kts`.
 
-Ở lần làm preview trước, build debug, compile Kotlin release và lint đã thành công bằng lệnh dưới. Lần kiểm tra hiện tại bị chặn bởi các model quiz còn thiếu (xem mục Kiểm thử đã thực hiện); không dùng kết quả cũ để khẳng định bản hiện tại build được.
+Lệnh kiểm tra preview compile và release khi cần (khác với xác minh render trực tiếp trong IDE):
 
 ```bash
 ./gradlew :app:assembleDebug :app:compileReleaseKotlin :app:lintDebug
@@ -121,10 +121,9 @@ Chạy từ thư mục gốc project bằng Gradle; không cần script riêng h
 - Đây **không phải** bộ 21 test trên bản sao review PR; không dùng kết quả 21/21 đó làm kết quả của Gradle hiện tại.
 - Báo cáo HTML: `app/build/reports/tests/testDebugUnitTest/index.html`; XML: `app/build/test-results/testDebugUnitTest/TEST-com.nhom3.wordstep.data.content.VocabularyCatalogTest.xml`. Chỉ nhận test đã chạy khi task thành công và báo cáo có testcase tương ứng.
 - `scripts/check-topics.sh` tại local chỉ chuyển tiếp tới cùng lệnh Gradle; hướng dẫn chính không phụ thuộc script có trong PR hay không.
-- Lần chạy Gradle sau khi chuyển test bị chặn ở `:app:compileDebugKotlin`: `ui/quiz/QuizScreen.kt` và `QuizResultScreen.kt` thiếu `QuizQuestion`, `QuizSubmission`, `QuizSubmittedAnswer`. **JUnit chưa chạy trong working tree này**. Không sửa file P4 hoặc thêm model giả để vượt compile; build/lint mới chưa được xác minh thành công.
-- Xác minh chẩn đoán riêng: sao chép project sang scratch, chỉ loại nguồn `ui/quiz` đang thiếu model, giữ nguyên catalog/test/build config mới. Gradle tự phát hiện test cả khi không truyền `--tests`; XML báo **1 test, 0 skipped, 0 failures, 0 errors**. Kết quả này chỉ xác minh cơ chế chạy JUnit và các điều kiện catalog, **không phải** kết quả build/test toàn PR gốc hoặc bộ 21 test review. Đã so sánh thân test mới với chương trình cũ ở `HEAD`: các điều kiện kiểm tra giữ nguyên.
-- Kết quả lịch sử của chương trình Kotlin chạy tay: catalog PASS, JSON/CSV khớp 20 bản ghi và bảng bàn giao khớp 30 từ; không thay thế kết quả unit test Gradle mới.
-- Kết quả lịch sử trước khi có blocker quiz: build thành công, lint 0 lỗi/4 cảnh báo cấu hình. APK cũ có thể còn ở `app/build/outputs/apk/debug/app-debug.apk` nhưng **không phải bản đã xác minh chứa nội dung mới**. Hai màn hình P2 vẫn chưa được route chính gọi.
+- Kết quả trên checkout thật sau pull/tích hợp `origin/main` tại `4817ef1`: chạy riêng catalog với `--rerun-tasks` thành công; sau đó chạy toàn bộ unit test, assembleDebug và lintDebug thành công. XML có **49 test, 0 skipped, 0 failures, 0 errors**, gồm **1 test `VocabularyCatalogTest`**. Đây không phải kết quả của bản sao đã loại nguồn quiz.
+- Lint XML: **0 lỗi, 10 cảnh báo** về cấu hình phiên bản, resource chưa dùng và gợi ý KTX. Gradle còn cảnh báo tùy chọn Kotlin source set thử nghiệm và KSP hạ JVM target từ JDK 25 xuống 24; không đổi cấu hình dùng chung chỉ để ẩn cảnh báo.
+- Lỗi lịch sử thiếu `QuizQuestion`, `QuizSubmission`, `QuizSubmittedAnswer` được giải quyết bằng việc nhận code tích hợp trên main; không thêm model giả, không bỏ nguồn quiz, không giảm assertion. APK mới được tạo tại `app/build/outputs/apk/debug/app-debug.apk`.
 - Chưa kiểm tra thao tác, TalkBack, xoay ngang hoặc chữ lớn trên thiết bị: `adb devices -l` không có thiết bị/emulator kết nối. Chưa có screenshot UI thực tế hay test tự động Compose; không coi kiểm thử catalog là kiểm thử UI.
 
 ### Checklist P1 sau khi tích hợp
