@@ -38,7 +38,7 @@ fun SavedWordsScreen(
             WordStepCard(emphasized = true) {
                 Text("Chưa có từ nào được lưu", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Khi học flashcard hoặc xem danh sách từ, bạn có thể bấm Yêu thích để lưu lại những từ cần ôn.",
+                    "Khi học flashcard, bạn có thể bấm Yêu thích để lưu lại những từ cần ôn.",
                 )
             }
             WordStepPrimaryButton(
