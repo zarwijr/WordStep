@@ -119,28 +119,17 @@ internal fun WordStepApp() {
                 if (data.loading) {
                     LoadingPage(back)
                 } else {
-                    val wordIds = flashcardIdsToWordIds(words)
-                    // Scrolls in landscape, fills the screen in portrait.
-                    BoxWithConstraints(Modifier.fillMaxSize()) {
-                        val pageHeight = maxOf(maxHeight, 560.dp)
-                        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                            Box(Modifier.height(pageHeight)) {
-                                FlashcardScreen(
-                                    topicId = topicId,
-                                    topicTitle = data.topic(topicId)?.titleVi ?: "Flashcard",
-                                    words = words.map { it.toFlashcardWord() },
-                                    favoriteWordIds = wordIds.filterValues { it in data.favoriteIds }.keys,
-                                    onToggleFavorite = { id, favorite ->
-                                        wordIds[id]?.let { learning.setFavorite(it, favorite) }
-                                    },
-                                    onStartQuiz = {
-                                        nav.navigate(topicRoute("quiz", it)) { launchSingleTop = true }
-                                    },
-                                    onBack = back,
-                                )
-                            }
-                        }
-                    }
+                    FlashcardScreen(
+                        topicId = topicId,
+                        topicTitle = data.topic(topicId)?.titleVi ?: "Flashcard",
+                        words = words,
+                        favoriteWordIds = data.favoriteIds,
+                        onToggleFavorite = learning::setFavorite,
+                        onStartQuiz = {
+                            nav.navigate(topicRoute("quiz", it)) { launchSingleTop = true }
+                        },
+                        onBack = back,
+                    )
                 }
             }
             topicScreen("quiz") { topicId, entry ->

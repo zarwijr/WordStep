@@ -44,14 +44,6 @@ class NavigationGlueTest {
     }
 
     @Test
-    fun flashcardFavoriteIdsResolveToEverySeedWordId() {
-        val ids = flashcardIdsToWordIds(WordStepSeedData.words)
-        WordStepSeedData.words.forEach {
-            assertEquals(it.id, ids["${it.topicId}-${it.english.lowercase().replace(" ", "-")}"])
-        }
-    }
-
-    @Test
     fun doubleSubmitSavesOnceAndAFailureCanBeRetried() {
         var calls = 0
         var fail = true

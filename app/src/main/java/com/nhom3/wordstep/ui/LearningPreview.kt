@@ -8,8 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-internal data class SampleWord(val english: String, val vietnamese: String, val example: String, val art: String)
-
 @Composable
 internal fun LessonProgress(progress: Float) {
     LinearProgressIndicator(
