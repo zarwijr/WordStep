@@ -44,6 +44,29 @@ class NavigationGlueTest {
     }
 
     @Test
+    fun sharedMeaningsStillGiveFourDistinctChoices() {
+        val words = byTopic.getValue("food-drinks").take(5)
+        val withSynonyms = words.dropLast(1) +
+            words.last().copy(vietnamese = words.first().vietnamese)
+
+        val questions = buildQuiz(withSynonyms, 7)
+
+        assertEquals(5, questions.size)
+        assertNull(validateQuizQuestions(questions))
+        assertTrue(questions.all { question ->
+            question.options.map { it.text }.distinct().size == 4
+        })
+    }
+
+    @Test
+    fun malformedVocabularyGivesTheUnavailableQuizState() {
+        val words = byTopic.getValue("food-drinks")
+        val withDuplicateId = words + words.first()
+
+        assertTrue(buildQuiz(withDuplicateId, 7).isEmpty())
+    }
+
+    @Test
     fun doubleSubmitSavesOnceAndAFailureCanBeRetried() {
         var calls = 0
         var fail = true
