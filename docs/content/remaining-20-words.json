@@ -1,0 +1,162 @@
+[
+  {
+    "wordId": "daily-life-home",
+    "topicId": "daily-life",
+    "english": "home",
+    "vietnamese": "nhà",
+    "exampleSentence": "I go home after school.",
+    "icon": "🏠"
+  },
+  {
+    "wordId": "daily-life-morning",
+    "topicId": "daily-life",
+    "english": "morning",
+    "vietnamese": "buổi sáng",
+    "exampleSentence": "I study in the morning.",
+    "icon": "☀️"
+  },
+  {
+    "wordId": "daily-life-clock",
+    "topicId": "daily-life",
+    "english": "clock",
+    "vietnamese": "đồng hồ",
+    "exampleSentence": "There is a clock on the wall.",
+    "icon": "🕒"
+  },
+  {
+    "wordId": "daily-life-family",
+    "topicId": "daily-life",
+    "english": "family",
+    "vietnamese": "gia đình",
+    "exampleSentence": "My family eats dinner together.",
+    "icon": "👪"
+  },
+  {
+    "wordId": "daily-life-door",
+    "topicId": "daily-life",
+    "english": "door",
+    "vietnamese": "cửa ra vào",
+    "exampleSentence": "Please close the door.",
+    "icon": "🚪"
+  },
+  {
+    "wordId": "daily-life-bed",
+    "topicId": "daily-life",
+    "english": "bed",
+    "vietnamese": "giường",
+    "exampleSentence": "My bed is next to the window.",
+    "icon": "🛏️"
+  },
+  {
+    "wordId": "daily-life-shirt",
+    "topicId": "daily-life",
+    "english": "shirt",
+    "vietnamese": "áo sơ mi",
+    "exampleSentence": "I wear a blue shirt today.",
+    "icon": "👕"
+  },
+  {
+    "wordId": "daily-life-bus",
+    "topicId": "daily-life",
+    "english": "bus",
+    "vietnamese": "xe buýt",
+    "exampleSentence": "I take the bus to school.",
+    "icon": "🚌"
+  },
+  {
+    "wordId": "daily-life-park",
+    "topicId": "daily-life",
+    "english": "park",
+    "vietnamese": "công viên",
+    "exampleSentence": "We walk in the park every evening.",
+    "icon": "🌳"
+  },
+  {
+    "wordId": "daily-life-sleep",
+    "topicId": "daily-life",
+    "english": "sleep",
+    "vietnamese": "ngủ",
+    "exampleSentence": "I sleep for eight hours every night.",
+    "icon": "🌙"
+  },
+  {
+    "wordId": "school-work-notebook",
+    "topicId": "school-work",
+    "english": "notebook",
+    "vietnamese": "vở ghi",
+    "exampleSentence": "I write new words in my notebook.",
+    "icon": "📒"
+  },
+  {
+    "wordId": "school-work-pencil",
+    "topicId": "school-work",
+    "english": "pencil",
+    "vietnamese": "bút chì",
+    "exampleSentence": "This is my pencil.",
+    "icon": "✏️"
+  },
+  {
+    "wordId": "school-work-desk",
+    "topicId": "school-work",
+    "english": "desk",
+    "vietnamese": "bàn học, bàn làm việc",
+    "exampleSentence": "My bag is on the desk.",
+    "icon": "🪑"
+  },
+  {
+    "wordId": "school-work-book",
+    "topicId": "school-work",
+    "english": "book",
+    "vietnamese": "quyển sách",
+    "exampleSentence": "I read a book after class.",
+    "icon": "📖"
+  },
+  {
+    "wordId": "school-work-teacher",
+    "topicId": "school-work",
+    "english": "teacher",
+    "vietnamese": "giáo viên",
+    "exampleSentence": "Our teacher helps us learn English.",
+    "icon": "🧑‍🏫"
+  },
+  {
+    "wordId": "school-work-student",
+    "topicId": "school-work",
+    "english": "student",
+    "vietnamese": "học sinh, sinh viên",
+    "exampleSentence": "She is a student at this school.",
+    "icon": "🧑‍🎓"
+  },
+  {
+    "wordId": "school-work-lesson",
+    "topicId": "school-work",
+    "english": "lesson",
+    "vietnamese": "bài học",
+    "exampleSentence": "The English lesson starts at nine.",
+    "icon": "📝"
+  },
+  {
+    "wordId": "school-work-computer",
+    "topicId": "school-work",
+    "english": "computer",
+    "vietnamese": "máy tính",
+    "exampleSentence": "I use a computer at work.",
+    "icon": "💻"
+  },
+  {
+    "wordId": "school-work-office",
+    "topicId": "school-work",
+    "english": "office",
+    "vietnamese": "văn phòng",
+    "exampleSentence": "My father works in an office.",
+    "icon": "🏢"
+  },
+  {
+    "wordId": "school-work-meeting",
+    "topicId": "school-work",
+    "english": "meeting",
+    "vietnamese": "cuộc họp",
+    "exampleSentence": "We have a meeting on Monday.",
+    "icon": "🤝"
+  }
+]

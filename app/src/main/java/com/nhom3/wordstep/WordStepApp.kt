@@ -27,142 +27,238 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.nhom3.wordstep.ui.FlashcardPreview
-import com.nhom3.wordstep.ui.QuizPreview
-import com.nhom3.wordstep.ui.ResultPreview
-import com.nhom3.wordstep.ui.SampleWord
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.NavBackStackEntry
+import com.nhom3.wordstep.data.model.QuizAttemptResult
+import com.nhom3.wordstep.data.model.Topic
+import com.nhom3.wordstep.data.model.Word
+import com.nhom3.wordstep.data.repository.LocalWordStepRepository
+import com.nhom3.wordstep.navigation.*
+import com.nhom3.wordstep.ui.flashcard.FlashcardScreen
+import com.nhom3.wordstep.ui.progress.ProgressScreen
+import com.nhom3.wordstep.ui.quiz.QuizResultScreen
+import com.nhom3.wordstep.ui.quiz.QuizScreen
+import com.nhom3.wordstep.ui.saved.SavedWordsScreen
+import com.nhom3.wordstep.ui.topics.TopicsScreen
+import com.nhom3.wordstep.ui.topics.WordListScreen
+import kotlin.random.Random
 import com.nhom3.wordstep.ui.ScreenHeader
-import com.nhom3.wordstep.ui.WordListPreview
 import com.nhom3.wordstep.ui.reminder.ReminderSettingsRoute
 import com.nhom3.wordstep.ui.WordStepCard
 import com.nhom3.wordstep.ui.WordStepPrimaryButton
 import com.nhom3.wordstep.ui.WordStepSecondaryButton
 import com.nhom3.wordstep.ui.theme.WordStepSpacing
 
-private data class Topic(
-    val id: String, val title: String, val english: String, val art: String,
-    val accent: Color, val words: List<SampleWord>,
+private val topicAccents = mapOf(
+    "food-drinks" to Color(0xFFFBE2D8),
+    "daily-life" to Color(0xFFF4EACB),
+    "school-work" to Color(0xFFDFE7FA),
 )
-
-private val topics = listOf(
-    Topic("food-drinks", "Đồ ăn và thức uống", "Food & Drinks", "🍎", Color(0xFFFBE2D8), listOf(
-        SampleWord("Apple", "Quả táo", "I eat an apple.", "🍎"),
-        SampleWord("Bread", "Bánh mì", "I buy bread.", "🍞"),
-        SampleWord("Milk", "Sữa", "I drink milk.", "🥛"),
-    )),
-    Topic("daily-life", "Đời sống hằng ngày", "Daily Life", "🏠", Color(0xFFF4EACB), listOf(
-        SampleWord("Home", "Nhà", "I go home after school.", "🏠"),
-        SampleWord("Morning", "Buổi sáng", "I study in the morning.", "☀️"),
-        SampleWord("Clock", "Đồng hồ", "Look at the clock.", "🕒"),
-    )),
-    Topic("school-work", "Trường học và công việc", "School & Work", "📚", Color(0xFFDFE7FA), listOf(
-        SampleWord("Notebook", "Vở ghi", "I write in my notebook.", "📒"),
-        SampleWord("Pencil", "Bút chì", "This is my pencil.", "✏️"),
-        SampleWord("Desk", "Bàn làm việc", "My bag is on the desk.", "🪑"),
-    )),
-)
-
-private const val SAMPLE_RESULT = "sampleResult"
 
 @Composable
 internal fun WordStepApp() {
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
+    val context = LocalContext.current
+    val repository = remember(context) { LocalWordStepRepository.getInstance(context.applicationContext) }
+    val activity = context as ComponentActivity
+    val learning = remember(activity) {
+        ViewModelProvider(activity, LearningViewModel.Factory(repository))[LearningViewModel::class.java]
+    }
+    val data by learning.state.collectAsState()
+    val openWords: (String) -> Unit = { nav.navigate(topicRoute("words", it)) }
+    val openTopics: () -> Unit = { nav.navigate("topics") { launchSingleTop = true } }
+    val back: () -> Unit = { nav.popBackStack() }
+    val home: () -> Unit = { nav.popBackStack("home", inclusive = false) }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
         bottomBar = {
             if (current?.destination?.route == "home") {
-                HomeNavigation(
-                    onTopics = { nav.navigate("topics") },
-                    onPractice = { nav.navigate("practice") },
-                )
+                HomeNavigation(onTopics = openTopics, onPractice = { nav.navigate("practice") })
             }
         },
     ) { insets ->
-        NavHost(nav, startDestination = "home", modifier = Modifier.padding(insets)) {
+        NavHost(nav, startDestination = "home", modifier = Modifier.padding(insets).consumeWindowInsets(insets)) {
             composable("home") {
-                HomeScreen(
-                    onTopics = { nav.navigate("topics") },
-                    onTopic = { nav.navigate(topicRoute("words", it)) },
-                    onSettings = { nav.navigate("settings") },
-                )
+                HomeScreen(data.topics, openTopics, openWords, onSettings = { nav.navigate("settings") })
             }
             composable("topics") {
-                ContentPage {
-                    ScreenHeader("Khám phá chủ đề", { nav.popBackStack() })
-                    Text("Hôm nay bạn muốn học gì?", style = MaterialTheme.typography.bodyLarge)
-                    topics.forEach { topic -> TopicTile(topic) { nav.navigate(topicRoute("words", topic.id)) } }
-                }
+                TopicsScreen(data.topics.map { it.toContent() }, openWords, back)
             }
             composable("practice") {
                 ContentPage {
-                    ScreenHeader("Ôn tập", { nav.popBackStack() })
+                    ScreenHeader("Ôn tập", back)
                     WordStepCard(onClick = { nav.navigate("saved") }) { Text("Từ đã lưu") }
                     WordStepCard(onClick = { nav.navigate("progress") }) { Text("Tiến độ") }
-                    WordStepPrimaryButton("Chọn chủ đề", { nav.navigate("topics") })
+                    WordStepPrimaryButton("Chọn chủ đề", openTopics)
                 }
             }
-            topicScreen("words") { topic ->
-                ContentPage {
-                    ScreenHeader(topic.title, { nav.popBackStack() })
-                    Text("Danh sách từ mẫu", style = MaterialTheme.typography.titleLarge)
-                    WordListPreview(topic.words) { nav.navigate(topicRoute("flashcards", topic.id)) }
-                }
-            }
-            topicScreen("flashcards") { topic ->
-                ContentPage {
-                    FlashcardPreview(topic.title, topic.words, { nav.popBackStack() }) {
-                        nav.navigate(topicRoute("quiz", topic.id))
-                    }
-                }
-            }
-            topicScreen("quiz") { topic ->
-                ContentPage {
-                    val answers = topic.words.map { it.vietnamese }.let { listOf(it[1], it[0], it[2], "Không biết") }
-                    QuizPreview(topic.words.first(), answers, { nav.popBackStack() }) { correct ->
-                        nav.currentBackStackEntry?.savedStateHandle?.set(SAMPLE_RESULT, correct)
-                        nav.navigate(topicRoute("result", topic.id))
-                    }
-                }
-            }
-            topicScreen("result") { topic ->
-                ContentPage {
-                    ResultPreview(
-                        correct = nav.previousBackStackEntry?.savedStateHandle?.get<Boolean>(SAMPLE_RESULT),
-                        onRetry = {
-                            nav.popBackStack(topicRoute("flashcards", topic.id), inclusive = true)
-                            nav.navigate(topicRoute("flashcards", topic.id))
-                        },
-                        onHome = { nav.popBackStack("home", inclusive = false) },
+            topicScreen("words") { topicId, _ ->
+                if (data.loading) {
+                    LoadingPage(back)
+                } else {
+                    WordListScreen(
+                        topic = data.topic(topicId)?.toContent(),
+                        words = data.wordsOf(topicId).map { it.toContent() },
+                        onStartLearning = { nav.navigate(topicRoute("flashcards", it)) },
+                        onBack = back,
                     )
                 }
             }
-            composable("settings") { entry ->
-                ReminderSettingsRoute(
-                    owner = entry,
-                    onBack = { nav.popBackStack() },
-                    onHome = { nav.popBackStack("home", inclusive = false) },
-                )
+            topicScreen("flashcards") { topicId, _ ->
+                val words = data.wordsOf(topicId)
+                if (data.loading) {
+                    LoadingPage(back)
+                } else {
+                    FlashcardScreen(
+                        topicId = topicId,
+                        topicTitle = data.topic(topicId)?.titleVi ?: "Flashcard",
+                        words = words,
+                        favoriteWordIds = data.favoriteIds,
+                        onToggleFavorite = learning::setFavorite,
+                        onStartQuiz = {
+                            nav.navigate(topicRoute("quiz", it)) { launchSingleTop = true }
+                        },
+                        onBack = back,
+                    )
+                }
             }
-            listOf(
-                Triple("saved", "Từ đã lưu", "Danh sách từ đã lưu sẽ xuất hiện khi tính năng này được tích hợp."),
-                Triple("progress", "Tiến độ", "Kết quả học sẽ xuất hiện khi tính năng này được tích hợp."),
-            ).forEach { (route, title, message) ->
-                composable(route) {
-                    ContentPage {
-                        ScreenHeader(title, { nav.popBackStack() })
-                        WordStepCard { Text(message) }
-                        WordStepPrimaryButton("Về trang chủ", { nav.popBackStack("home", inclusive = false) })
+            topicScreen("quiz") { topicId, entry ->
+                val quiz = remember(entry) {
+                    ViewModelProvider(entry, QuizViewModel.Factory(repository))[QuizViewModel::class.java]
+                }
+                val submitState by quiz.submitter.state.collectAsState()
+                val seed = rememberSaveable { Random.nextInt() }
+                val words = data.wordsOf(topicId)
+                val questions = remember(words, seed) { buildQuiz(words, seed) }
+
+                LaunchedEffect(submitState) {
+                    val saved = submitState as? SubmitState.Saved ?: return@LaunchedEffect
+                    nav.navigate("${topicRoute("result", topicId)}/${Uri.encode(saved.attemptId)}") {
+                        popUpTo(entry.destination.id) { inclusive = true }
                     }
+                }
+
+                if (data.loading) {
+                    LoadingPage(back)
+                } else {
+                    ContentPage {
+                        QuizScreen(
+                            topicId = topicId,
+                            questions = questions,
+                            onBack = back,
+                            onSubmit = quiz.submitter::submit,
+                        )
+                        if (submitState == SubmitState.Saving) Text("Đang lưu kết quả…")
+                        if (submitState == SubmitState.Failed) {
+                            Text(
+                                "Chưa lưu được kết quả. Bấm Nộp bài để thử lại.",
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                }
+            }
+            composable(
+                "result/{topicId}/{attemptId}",
+                arguments = listOf(
+                    navArgument("topicId") { type = NavType.StringType },
+                    navArgument("attemptId") { type = NavType.StringType },
+                ),
+            ) { entry ->
+                val topicId = entry.arguments?.getString("topicId").orEmpty()
+                val attemptId = entry.arguments?.getString("attemptId").orEmpty()
+                val loaded by produceState<ResultLoad>(ResultLoad.Loading, attemptId) {
+                    value = ResultLoad.Done(learning.loadResult(attemptId))
+                }
+                val retry: () -> Unit = {
+                    val flashcards = topicRoute("flashcards", topicId)
+                    nav.navigate(flashcards) {
+                        popUpTo(flashcards) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+                when (val load = loaded) {
+                    ResultLoad.Loading -> LoadingPage(home)
+                    is ResultLoad.Done -> ContentPage {
+                        val result = load.value
+                        if (result == null) {
+                            ScreenHeader("Kết quả", home)
+                            WordStepCard { Text("Không tìm thấy kết quả. Hãy làm lại bài quiz.") }
+                            WordStepPrimaryButton("Học lại", retry)
+                        } else {
+                            val (attempt, wrongWords) = result
+                            QuizResultScreen(
+                                correctCount = attempt.correctCount,
+                                totalQuestions = attempt.totalQuestions,
+                                wrongWords = wrongWords.map { it.toReviewWord() },
+                                onRetry = retry,
+                                onHome = home,
+                            )
+                        }
+                    }
+                }
+            }
+            composable("settings") { entry ->
+                ReminderSettingsRoute(owner = entry, onBack = back, onHome = home)
+            }
+            composable("saved") {
+                ContentPage {
+                    SavedWordsScreen(
+                        favoriteWords = data.favoriteWords,
+                        onRemoveFavorite = { learning.setFavorite(it, false) },
+                        onOpenTopic = openWords,
+                        onBack = back,
+                        onExploreTopics = openTopics,
+                    )
+                }
+            }
+            composable("progress") {
+                ContentPage {
+                    ProgressScreen(
+                        topics = data.topics,
+                        attempts = data.attempts,
+                        favoriteCount = data.favoriteWords.size,
+                        totalWordsCount = data.words.size,
+                        onStartTopic = openWords,
+                        onBack = back,
+                        onExploreTopics = openTopics,
+                    )
                 }
             }
         }
     }
 }
 
+private sealed interface ResultLoad {
+    data object Loading : ResultLoad
+    data class Done(val value: Pair<QuizAttemptResult, List<Word>>?) : ResultLoad
+}
+
 @Composable
-private fun HomeScreen(onTopics: () -> Unit, onTopic: (String) -> Unit, onSettings: () -> Unit) {
+private fun LoadingPage(onBack: () -> Unit) {
+    ContentPage {
+        ScreenHeader("WordStep", onBack)
+        Text("Đang tải dữ liệu…")
+    }
+}
+
+@Composable
+private fun HomeScreen(
+    topics: List<Topic>,
+    onTopics: () -> Unit,
+    onTopic: (String) -> Unit,
+    onSettings: () -> Unit,
+) {
     ContentPage {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(WordStepSpacing.small)) {
@@ -193,7 +289,7 @@ private fun HomeScreen(onTopics: () -> Unit, onTopic: (String) -> Unit, onSettin
             topics.take(2).forEach { topic ->
                 WordStepCard(Modifier.weight(1f).heightIn(min = 146.dp), onClick = { onTopic(topic.id) }) {
                     TopicBadge(topic, 48)
-                    Text(topic.english, style = MaterialTheme.typography.titleMedium)
+                    Text(topic.titleEn, style = MaterialTheme.typography.titleMedium)
                     Text("Từ vựng", style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -235,36 +331,21 @@ private fun HomeTab(symbol: String, label: String, modifier: Modifier, selected:
 }
 
 @Composable
-private fun TopicTile(topic: Topic, onClick: () -> Unit) {
-    WordStepCard(onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(WordStepSpacing.small)) {
-            TopicBadge(topic, 56)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(topic.english, style = MaterialTheme.typography.titleMedium)
-                Text("${topic.words.size} từ mẫu · ${topic.title}", style = MaterialTheme.typography.bodyMedium)
-            }
-            Text("›", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineSmall)
-        }
-    }
-}
-
-@Composable
 private fun TopicBadge(topic: Topic, size: Int) {
-    Box(Modifier.size(size.dp).background(topic.accent, RoundedCornerShape(12.dp)),
+    Box(Modifier.size(size.dp).background(topicAccents[topic.id] ?: MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center) {
-        Text(topic.art, style = MaterialTheme.typography.headlineSmall)
+        Text(topic.icon, style = MaterialTheme.typography.headlineSmall)
     }
 }
 
 private fun topicRoute(screen: String, topicId: String): String = "$screen/${Uri.encode(topicId)}"
 
-private fun NavGraphBuilder.topicScreen(screen: String, content: @Composable (Topic) -> Unit) {
-    composable("$screen/{topicId}", arguments = listOf(navArgument("topicId") { type = NavType.StringType })) {
-        val topic = topics.firstOrNull { topic -> topic.id == it.arguments?.getString("topicId") }
-        if (topic == null) {
-            ContentPage { WordStepCard { Text("Chủ đề này hiện chưa có dữ liệu.") } }
-        } else content(topic)
+private fun NavGraphBuilder.topicScreen(
+    screen: String,
+    content: @Composable (String, NavBackStackEntry) -> Unit,
+) {
+    composable("$screen/{topicId}", arguments = listOf(navArgument("topicId") { type = NavType.StringType })) { entry ->
+        content(entry.arguments?.getString("topicId").orEmpty(), entry)
     }
 }
 
