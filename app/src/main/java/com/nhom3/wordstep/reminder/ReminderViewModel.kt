@@ -33,7 +33,17 @@ class ReminderViewModel(
                 showError("Không thể hẹn lại nhắc học. Hãy tắt rồi bật lại.")
             }
         }
-        _uiState.update { it.copy(needsPermission = settings.enabled && !canNotify) }
+        _uiState.update { state ->
+            if (canNotify) {
+                state.copy(
+                    needsPermission = false,
+                    message = if (state.needsPermission) null else state.message,
+                    isError = if (state.needsPermission) false else state.isError,
+                )
+            } else {
+                state.copy(needsPermission = settings.enabled || state.needsPermission)
+            }
+        }
     }
 
     fun setEnabled(enabled: Boolean, canNotify: Boolean) {

@@ -131,4 +131,45 @@ class ReminderViewModelTest {
         assertTrue(viewModel.uiState.value.settings.enabled)
         assertEquals(20 to 0, scheduler.scheduledAt)
     }
+
+    @Test
+    fun permissionDenied_thenSyncPermissionFalse_keepsNeedsPermissionForSettingsButton() {
+        val scheduler = FakeScheduler()
+        val viewModel = ReminderViewModel(FakeStore(), scheduler)
+
+        viewModel.onPermissionResult(granted = false)
+        viewModel.syncPermission(canNotify = false)
+
+        assertFalse(viewModel.uiState.value.settings.enabled)
+        assertTrue(viewModel.uiState.value.needsPermission)
+        assertTrue(viewModel.uiState.value.isError)
+        assertNull(scheduler.scheduledAt)
+    }
+
+    @Test
+    fun testNotificationDenied_thenSyncPermissionFalse_keepsNeedsPermissionAndReminderOff() {
+        val scheduler = FakeScheduler()
+        val viewModel = ReminderViewModel(FakeStore(), scheduler)
+
+        viewModel.onTestNotificationResult(shown = false)
+        viewModel.syncPermission(canNotify = false)
+
+        assertFalse(viewModel.uiState.value.settings.enabled)
+        assertTrue(viewModel.uiState.value.needsPermission)
+        assertTrue(viewModel.uiState.value.isError)
+        assertNull(scheduler.scheduledAt)
+    }
+
+    @Test
+    fun permissionDenied_thenGrantedInSettings_clearsNeedsPermissionAndError() {
+        val viewModel = ReminderViewModel(FakeStore(), FakeScheduler())
+
+        viewModel.onPermissionResult(granted = false)
+        viewModel.syncPermission(canNotify = false)
+        viewModel.syncPermission(canNotify = true)
+
+        assertFalse(viewModel.uiState.value.needsPermission)
+        assertFalse(viewModel.uiState.value.isError)
+        assertNull(viewModel.uiState.value.message)
+    }
 }
