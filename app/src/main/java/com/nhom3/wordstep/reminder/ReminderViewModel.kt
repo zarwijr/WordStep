@@ -16,6 +16,20 @@ data class ReminderUiState(
     val isError: Boolean = false,
 )
 
+/**
+ * State of the reminder settings screen (`ReminderSettingsScreen`, route `settings`).
+ *
+ * **State:** [ReminderUiState]: whether the daily reminder is on and at what time, whether the
+ * notification permission is missing, and the last message or error for the user. Settings are
+ * read from and saved to [ReminderStore]; [ReminderScheduler] sets the next alarm.
+ *
+ * **Why StateFlow and not LiveData:** the rest of the app already uses coroutines and Flow, and
+ * Compose reads this state with `collectAsStateWithLifecycle` like every other screen. The course
+ * brief (II.3) lists StateFlow. The state survives rotation because the ViewModel does.
+ *
+ * **Errors:** an invalid time or a scheduling failure becomes a message with `isError = true`
+ * instead of a crash.
+ */
 class ReminderViewModel(
     private val store: ReminderStore,
     private val scheduler: ReminderScheduler,
