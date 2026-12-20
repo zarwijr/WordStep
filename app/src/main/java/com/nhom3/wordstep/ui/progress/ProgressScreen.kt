@@ -2,8 +2,11 @@ package com.nhom3.wordstep.ui.progress
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,11 +54,12 @@ fun ProgressScreen(
             onBack = onBack,
         )
 
+        // Cùng chiều cao cho 3 thẻ thống kê (lỗi L04 phần 2 trong báo cáo kiểm thử P6).
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(WordStepSpacing.small),
         ) {
-            WordStepCard(modifier = Modifier.weight(1f), emphasized = true) {
+            WordStepCard(modifier = Modifier.weight(1f).fillMaxHeight(), emphasized = true) {
                 Text(
                     text = attempts.size.toString(),
                     modifier = Modifier.fillMaxWidth(),
@@ -68,7 +72,7 @@ fun ProgressScreen(
                     textAlign = TextAlign.Center,
                 )
             }
-            WordStepCard(modifier = Modifier.weight(1f)) {
+            WordStepCard(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 Text(
                     text = "$bestPercentage%",
                     modifier = Modifier.fillMaxWidth(),
@@ -82,7 +86,7 @@ fun ProgressScreen(
                     textAlign = TextAlign.Center,
                 )
             }
-            WordStepCard(modifier = Modifier.weight(1f)) {
+            WordStepCard(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 Text(
                     text = "$favoriteCount/$totalWordsCount",
                     modifier = Modifier.fillMaxWidth(),
