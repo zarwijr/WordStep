@@ -11,7 +11,7 @@ private class FakeStore(var saved: ReminderSettings = ReminderSettings()) : Remi
     override fun save(settings: ReminderSettings) { saved = settings }
 }
 
-private class FakeScheduler(private val failOnSchedule: Boolean = false) : ReminderScheduler {
+private class FakeScheduler(var failOnSchedule: Boolean = false) : ReminderScheduler {
     var scheduledAt: Pair<Int, Int>? = null
     var cancelCount = 0
 
@@ -171,5 +171,23 @@ class ReminderViewModelTest {
         assertFalse(viewModel.uiState.value.needsPermission)
         assertFalse(viewModel.uiState.value.isError)
         assertNull(viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun restoredPermission_whenReschedulingFails_keepsSchedulingError() {
+        val scheduler = FakeScheduler()
+        val viewModel = ReminderViewModel(FakeStore(ReminderSettings(enabled = true)), scheduler)
+
+        viewModel.syncPermission(canNotify = false)
+        assertTrue(viewModel.uiState.value.needsPermission)
+
+        scheduler.failOnSchedule = true
+        viewModel.syncPermission(canNotify = true)
+
+        val state = viewModel.uiState.value
+        assertFalse(state.needsPermission)
+        assertTrue(state.settings.enabled)
+        assertEquals("Không thể hẹn lại nhắc học. Hãy tắt rồi bật lại.", state.message)
+        assertTrue(state.isError)
     }
 }

@@ -17,7 +17,8 @@ Ký hiệu cột **KQ**: ✅ đạt, ❌ lỗi (xem bảng **Theo dõi lỗi** c
 
 ## Tóm tắt nhanh
 
-- **Tổng số ca checklist (A–G)**: **44/44 ✅ đạt (0 ❌ lỗi, 0 ⏭ bỏ qua)**.
+- **Tuấn Anh ghi nhận 39/39 ca thủ công A–F đạt** (A 4, B 10, C 4, D 4, E 13, F 4).
+- **Lần thử gốc có 54/54 unit test đạt** trong 6 nhóm ở mục G. Mẫu checklist có bốn dòng G1–G4. Bảng kết quả bên dưới bổ sung hai dòng P1 và P2.
 - **Trạng thái lỗi cũ từ `7a6be50`**: `L01` ✅ đã sửa, `L02` ✅ đã sửa, `L03` ✅ đã sửa, `L04` ✅ đã sửa phần 1 (còn phần 2 nhẹ thẩm mỹ ở `ProgressScreen` thuộc P5, không chặn nộp bài), `L05` ✅ đã sửa.
 - **Lỗi `L06` phát hiện khi chạy nền `main` @ `b094cb1` (mục E2, phần P6)**: nút `Mở cài đặt thông báo` bị ẩn ngay sau khi từ chối quyền trên Android 17 do `ReminderViewModel.syncPermission` trên `ON_RESUME` ghi đè `needsPermission` về `false` khi nhắc đang tắt. **Đã sửa trực tiếp trong PR này (`6d7fce1`)** kèm 3 unit test mới trong `ReminderViewModelTest` và kiểm thử lại đạt ✅ trên emulator Android 17.
 

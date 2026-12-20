@@ -26,13 +26,6 @@ class ReminderViewModel(
 
     fun syncPermission(canNotify: Boolean) {
         val settings = _uiState.value.settings
-        if (settings.enabled) {
-            try {
-                scheduler.schedule(settings.hour, settings.minute)
-            } catch (e: Exception) {
-                showError("Không thể hẹn lại nhắc học. Hãy tắt rồi bật lại.")
-            }
-        }
         _uiState.update { state ->
             if (canNotify) {
                 state.copy(
@@ -42,6 +35,13 @@ class ReminderViewModel(
                 )
             } else {
                 state.copy(needsPermission = settings.enabled || state.needsPermission)
+            }
+        }
+        if (settings.enabled) {
+            try {
+                scheduler.schedule(settings.hour, settings.minute)
+            } catch (e: Exception) {
+                showError("Không thể hẹn lại nhắc học. Hãy tắt rồi bật lại.")
             }
         }
     }
