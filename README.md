@@ -1,6 +1,10 @@
 # WordStep
 
-Khung Android cho P1, dùng Jetpack Compose, Material 3 và Navigation Compose. Mở thư mục này trong Android Studio để đồng bộ Gradle. Cấu hình dựa trên Lab 9 của môn.
+App Android học từ vựng tiếng Anh theo chủ đề của Nhóm 3, bản 1.0.0. Dùng Kotlin, Jetpack Compose, Material 3, Navigation Compose và Room. Mở thư mục này trong Android Studio để đồng bộ Gradle.
+
+- [Hồ sơ kỹ thuật](docs/HO_SO_KY_THUAT.md): cấu trúc mã, route, luồng dữ liệu, cách build và kết quả kiểm thử.
+- [Đóng góp mã nguồn](docs/DONG_GOP.md): phần việc của từng thành viên theo lịch sử git.
+- [Báo cáo kiểm thử P6](docs/BAO_CAO_KIEM_THU_P6.md).
 
 ## Bắt đầu cùng nhóm
 
@@ -40,10 +44,4 @@ Trong quiz, dùng `primaryContainer` cho phản hồi đúng, `errorContainer` c
 
 [Xem checklist review PR và ghép bản cuối](docs/CHECKLIST_GHEP_BAN_CUOI.md).
 
-- P2 thay màn hình chủ đề và danh sách từ. Mã chủ đề tạm là `daily-life`, `school-work` và `food-drinks`.
-- P3 thay màn hình `flashcards/{topicId}`.
-- P4 thay màn hình `quiz/{topicId}` và `result/{topicId}`. Chốt cách truyền mã lượt quiz với P5 trước khi tích hợp kết quả thật.
-- P5 phụ trách nguồn dữ liệu chung, các màn hình từ đã lưu và tiến độ. Chốt mô hình dữ liệu với P2–P4.
-- P6 thay màn hình cài đặt nhắc học và phối hợp kiểm thử.
-
-Các nút trong luồng học hiện dùng để minh họa điều hướng giữa các màn hình khung.
+Tất cả màn hình của P2–P6 đã nối vào điều hướng thật trên `main`. Danh sách route và người phụ trách xem trong [Hồ sơ kỹ thuật](docs/HO_SO_KY_THUAT.md).
