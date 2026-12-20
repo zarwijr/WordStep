@@ -125,7 +125,7 @@ class RoomWordStepRepositoryTest {
     }
 }
 
-private class InMemoryFavoritesStore : FavoritesStore {
+internal class InMemoryFavoritesStore : FavoritesStore {
     private val idsFlow = MutableStateFlow<Set<String>>(emptySet())
 
     override fun observeFavoriteIds(): Flow<Set<String>> = idsFlow.asStateFlow()
@@ -143,7 +143,7 @@ private class InMemoryFavoritesStore : FavoritesStore {
     }
 }
 
-private class InMemoryWordStepDao : WordStepDao {
+internal class InMemoryWordStepDao : WordStepDao {
     private val topics = MutableStateFlow<List<TopicEntity>>(emptyList())
     private val words = MutableStateFlow<List<WordEntity>>(emptyList())
     private val attempts = MutableStateFlow<List<QuizAttemptEntity>>(emptyList())

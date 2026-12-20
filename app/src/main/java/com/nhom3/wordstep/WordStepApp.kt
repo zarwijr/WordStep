@@ -16,7 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
@@ -29,14 +31,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
-import com.nhom3.wordstep.data.model.QuizAttemptResult
 import com.nhom3.wordstep.data.model.Topic
 import com.nhom3.wordstep.data.model.Word
 import com.nhom3.wordstep.data.repository.LocalWordStepRepository
@@ -72,7 +75,7 @@ internal fun WordStepApp() {
     val learning = remember(activity) {
         ViewModelProvider(activity, LearningViewModel.Factory(repository))[LearningViewModel::class.java]
     }
-    val data by learning.state.collectAsState()
+    val data by learning.state.collectAsStateWithLifecycle()
     val openWords: (String) -> Unit = { nav.navigate(topicRoute("words", it)) }
     val openTopics: () -> Unit = { nav.navigate("topics") { launchSingleTop = true } }
     val back: () -> Unit = { nav.popBackStack() }
@@ -89,10 +92,19 @@ internal fun WordStepApp() {
     ) { insets ->
         NavHost(nav, startDestination = "home", modifier = Modifier.padding(insets).consumeWindowInsets(insets)) {
             composable("home") {
-                HomeScreen(data.topics, openTopics, openWords, onSettings = { nav.navigate("settings") })
+                HomeScreen(
+                    topics = data.topics,
+                    loadError = data.error,
+                    onRetry = learning::retry,
+                    onTopics = openTopics,
+                    onTopic = openWords,
+                    onSettings = { nav.navigate("settings") },
+                )
             }
             composable("topics") {
-                TopicsScreen(data.topics.map { it.toContent() }, openWords, back)
+                LearningGate(data, back, learning::retry) {
+                    TopicsScreen(data.topics.map { it.toContent() }, openWords, back)
+                }
             }
             composable("practice") {
                 ContentPage {
@@ -103,22 +115,21 @@ internal fun WordStepApp() {
                 }
             }
             topicScreen("words") { topicId, _ ->
-                if (data.loading) {
-                    LoadingPage(back)
-                } else {
+                LearningGate(data, back, learning::retry) {
                     WordListScreen(
                         topic = data.topic(topicId)?.toContent(),
-                        words = data.wordsOf(topicId).map { it.toContent() },
+                        words = data.visibleWordsOf(topicId).map { it.toContent() },
                         onStartLearning = { nav.navigate(topicRoute("flashcards", it)) },
                         onBack = back,
+                        searchQuery = data.searchQueryFor(topicId),
+                        onSearchQueryChange = { learning.setSearchQuery(topicId, it) },
+                        totalWordCount = data.wordsOf(topicId).size,
                     )
                 }
             }
             topicScreen("flashcards") { topicId, _ ->
                 val words = data.wordsOf(topicId)
-                if (data.loading) {
-                    LoadingPage(back)
-                } else {
+                LearningGate(data, back, learning::retry) {
                     FlashcardScreen(
                         topicId = topicId,
                         topicTitle = data.topic(topicId)?.titleVi ?: "Flashcard",
@@ -136,7 +147,7 @@ internal fun WordStepApp() {
                 val quiz = remember(entry) {
                     ViewModelProvider(entry, QuizViewModel.Factory(repository))[QuizViewModel::class.java]
                 }
-                val submitState by quiz.submitter.state.collectAsState()
+                val submitState by quiz.submitter.state.collectAsStateWithLifecycle()
                 val seed = rememberSaveable { Random.nextInt() }
                 val words = data.wordsOf(topicId)
                 val questions = remember(words, seed) { buildQuiz(words, seed) }
@@ -148,9 +159,7 @@ internal fun WordStepApp() {
                     }
                 }
 
-                if (data.loading) {
-                    LoadingPage(back)
-                } else {
+                LearningGate(data, back, learning::retry) {
                     ContentPage {
                         QuizScreen(
                             topicId = topicId,
@@ -160,9 +169,11 @@ internal fun WordStepApp() {
                         )
                         if (submitState == SubmitState.Saving) Text("Đang lưu kết quả…")
                         if (submitState == SubmitState.Failed) {
-                            Text(
-                                "Chưa lưu được kết quả. Bấm Nộp bài để thử lại.",
-                                color = MaterialTheme.colorScheme.error,
+                            ErrorCard(
+                                title = "Chưa lưu được kết quả",
+                                message = "Bài làm của bạn vẫn còn. Hãy thử nộp lại.",
+                                actionLabel = "Thử nộp lại",
+                                onAction = quiz.submitter::retry,
                             )
                         }
                     }
@@ -177,8 +188,10 @@ internal fun WordStepApp() {
             ) { entry ->
                 val topicId = entry.arguments?.getString("topicId").orEmpty()
                 val attemptId = entry.arguments?.getString("attemptId").orEmpty()
-                val loaded by produceState<ResultLoad>(ResultLoad.Loading, attemptId) {
-                    value = ResultLoad.Done(learning.loadResult(attemptId))
+                var reloads by rememberSaveable { mutableIntStateOf(0) }
+                val loaded by produceState<ResultLoad>(ResultLoad.Loading, attemptId, reloads) {
+                    value = ResultLoad.Loading
+                    value = learning.loadResult(attemptId)
                 }
                 val retry: () -> Unit = {
                     val flashcards = topicRoute("flashcards", topicId)
@@ -189,6 +202,7 @@ internal fun WordStepApp() {
                 }
                 when (val load = loaded) {
                     ResultLoad.Loading -> LoadingPage(home)
+                    is ResultLoad.Failed -> ErrorPage(load.message, home) { reloads++ }
                     is ResultLoad.Done -> ContentPage {
                         val result = load.value
                         if (result == null) {
@@ -212,36 +226,82 @@ internal fun WordStepApp() {
                 ReminderSettingsRoute(owner = entry, onBack = back, onHome = home)
             }
             composable("saved") {
-                ContentPage {
-                    SavedWordsScreen(
-                        favoriteWords = data.favoriteWords,
-                        onRemoveFavorite = { learning.setFavorite(it, false) },
-                        onOpenTopic = openWords,
-                        onBack = back,
-                        onExploreTopics = openTopics,
-                    )
+                LearningGate(data, back, learning::retry) {
+                    ContentPage {
+                        SavedWordsScreen(
+                            favoriteWords = data.filteredFavoriteWords,
+                            onRemoveFavorite = { learning.setFavorite(it, false) },
+                            onOpenTopic = openWords,
+                            onBack = back,
+                            onExploreTopics = openTopics,
+                            topics = data.topics,
+                            selectedTopicId = data.savedTopicFilter,
+                            onSelectTopic = learning::setSavedTopicFilter,
+                            totalSavedCount = data.favoriteWords.size,
+                        )
+                    }
                 }
             }
             composable("progress") {
-                ContentPage {
-                    ProgressScreen(
-                        topics = data.topics,
-                        attempts = data.attempts,
-                        favoriteCount = data.favoriteWords.size,
-                        totalWordsCount = data.words.size,
-                        onStartTopic = openWords,
-                        onBack = back,
-                        onExploreTopics = openTopics,
-                    )
+                LearningGate(data, back, learning::retry) {
+                    ContentPage {
+                        ProgressScreen(
+                            topics = data.topics,
+                            attempts = data.attempts,
+                            favoriteCount = data.favoriteWords.size,
+                            totalWordsCount = data.words.size,
+                            onStartTopic = openWords,
+                            onBack = back,
+                            onExploreTopics = openTopics,
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-private sealed interface ResultLoad {
-    data object Loading : ResultLoad
-    data class Done(val value: Pair<QuizAttemptResult, List<Word>>?) : ResultLoad
+/** Shows the loading or error page until Room data is ready, then [content]. */
+@Composable
+private fun LearningGate(
+    data: LearningUiState,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val error = data.error
+    when {
+        error != null -> ErrorPage(error, onBack, onRetry)
+        data.loading -> LoadingPage(onBack)
+        else -> content()
+    }
+}
+
+@Composable
+private fun ErrorPage(message: String, onBack: () -> Unit, onRetry: () -> Unit) {
+    ContentPage {
+        ScreenHeader("WordStep", onBack)
+        ErrorCard("Có lỗi khi tải dữ liệu", message, "Thử lại", onRetry)
+    }
+}
+
+@Composable
+private fun ErrorCard(title: String, message: String, actionLabel: String, onAction: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    ) {
+        Column(
+            Modifier.padding(WordStepSpacing.regular),
+            verticalArrangement = Arrangement.spacedBy(WordStepSpacing.small),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(message)
+            WordStepPrimaryButton(actionLabel, onAction)
+        }
+    }
 }
 
 @Composable
@@ -255,6 +315,8 @@ private fun LoadingPage(onBack: () -> Unit) {
 @Composable
 private fun HomeScreen(
     topics: List<Topic>,
+    loadError: String?,
+    onRetry: () -> Unit,
     onTopics: () -> Unit,
     onTopic: (String) -> Unit,
     onSettings: () -> Unit,
@@ -284,6 +346,7 @@ private fun HomeScreen(
             }
             WordStepPrimaryButton("Bắt đầu học", onTopics)
         }
+        if (loadError != null) ErrorCard("Có lỗi khi tải dữ liệu", loadError, "Thử lại", onRetry)
         Text("Khám phá chủ đề", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(WordStepSpacing.small)) {
             topics.take(2).forEach { topic ->
