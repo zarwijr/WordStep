@@ -37,6 +37,7 @@ import androidx.navigation.navArgument
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -328,7 +329,16 @@ private fun HomeScreen(
     onSettings: () -> Unit,
 ) {
     val searching = data.searchQuery.isNotBlank()
-    BackHandler(enabled = searching) { onSearch("") }
+    // The field owns its text: a value that comes back through the async StateFlow lags behind the
+    // keyboard and would drop or reorder letters. The ViewModel gets every edit for the lookup.
+    var searchText by rememberSaveable { mutableStateOf(data.searchQuery) }
+    val search: (String) -> Unit = {
+        searchText = it
+        onSearch(it)
+    }
+    // After process death the text is restored but the ViewModel starts with a blank query.
+    LaunchedEffect(Unit) { onSearch(searchText) }
+    BackHandler(enabled = searchText.isNotEmpty()) { search("") }
     ContentPage {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(WordStepSpacing.small)) {
@@ -338,7 +348,7 @@ private fun HomeScreen(
                 Text("⚙", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineSmall)
             }
         }
-        WordSearchField(data.searchQuery, onSearch)
+        WordSearchField(searchText, search)
         if (data.error != null) ErrorCard("Có lỗi khi tải dữ liệu", data.error, "Thử lại", onRetry)
         if (searching) {
             if (!data.loading && data.error == null) WordSearchResults(data.searchResults, data::topic, onTopic)

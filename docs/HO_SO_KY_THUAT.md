@@ -65,7 +65,7 @@ Nhóm dùng `StateFlow` thay cho LiveData vì Room đã trả về `Flow`: dữ 
 
 Tìm kiếm và lọc nằm trong `LearningViewModel`: từ khóa và chủ đề lọc là `MutableStateFlow`, được `combine` với Flow từ repository. Các hàm thuần ở `navigation/WordFilters.kt` làm phần lọc: `lookUpWords(words, query)` cho ô tra từ ở Trang chủ, `filterByTopic(words, topicId)` cho Từ đã lưu. Tìm kiếm không phân biệt hoa thường, dấu cách thừa và dấu tiếng Việt.
 
-Từ bản 1.0.2, app chỉ có một ô tìm kiếm, đặt ở Trang chủ và tìm trong mọi chủ đề. Mỗi kết quả hiện nghĩa tiếng Việt và nút mở chủ đề của từ đó. Từ khớp hoàn toàn đứng trước, rồi đến từ bắt đầu bằng từ khóa; Trang chủ hiện tối đa 10 kết quả. Ô tìm trong từng chủ đề của bản 1.0.1 đã bỏ.
+Từ bản 1.0.2, app chỉ có một ô tìm kiếm, đặt ở Trang chủ và tìm trong mọi chủ đề. Mỗi kết quả hiện nghĩa tiếng Việt và nút mở chủ đề của từ đó. Từ khớp hoàn toàn đứng trước, rồi đến từ bắt đầu bằng từ khóa; Trang chủ hiện tối đa 10 kết quả. Ô tìm trong từng chủ đề của bản 1.0.1 đã bỏ. Ô nhập tự giữ chữ đang gõ (`rememberSaveable`) và gửi từng thay đổi cho ViewModel; nếu lấy chữ ngược lại từ `StateFlow` thì gõ nhanh sẽ bị đảo chữ.
 
 ## 5. Luồng dữ liệu
 
@@ -96,7 +96,7 @@ APK debug nằm ở `app/build/outputs/apk/debug/app-debug.apk`.
 | `assembleDebug` | Đạt |
 | Unit test | 69/69 đạt, 0 lỗi |
 | Lint | 0 lỗi, chỉ có cảnh báo |
-| Chạy trên emulator Android 17 (API 37) | Bản 1.0.0: học chủ đề, làm quiz 5 câu, xem Kết quả, tắt và mở lại app vẫn còn lượt quiz. Bản 1.0.1: lọc ở Từ đã lưu, màn dọc và ngang. Bản 1.0.2: tra từ ở Trang chủ, mở chủ đề từ kết quả, không có kết quả, màn dọc và ngang |
+| Chạy trên emulator Android 17 (API 37) | Bản 1.0.0: học chủ đề, làm quiz 5 câu, xem Kết quả, tắt và mở lại app vẫn còn lượt quiz. Bản 1.0.1: lọc ở Từ đã lưu, màn dọc và ngang. Bản 1.0.2: tra từ ở Trang chủ (gõ nhanh, xoay màn hình, mở chủ đề từ kết quả, không có kết quả), rồi chạy lại flashcard, quiz, kết quả, tiến độ, Từ đã lưu và nhắc học |
 
 | Nhóm unit test | Số test |
 | --- | --- |
