@@ -29,9 +29,6 @@ import kotlinx.coroutines.launch
 internal const val LOAD_ERROR_MESSAGE = "Không đọc được dữ liệu học trên máy. Hãy thử lại."
 internal const val RESULT_ERROR_MESSAGE = "Không đọc được kết quả bài quiz. Hãy thử lại."
 
-/** What the user typed in the word list search box, and for which topic. */
-internal data class WordSearch(val topicId: String? = null, val query: String = "")
-
 internal data class LearningUiState(
     val loading: Boolean = true,
     /** Message for the user when Room could not be read; screens show it with a "Thử lại" button. */
@@ -40,8 +37,9 @@ internal data class LearningUiState(
     val words: List<Word> = emptyList(),
     val favoriteIds: Set<String> = emptySet(),
     val attempts: List<QuizAttemptSummary> = emptyList(),
-    val search: WordSearch = WordSearch(),
-    /** Words of [WordSearch.topicId] that match [WordSearch.query]. */
+    /** What the user typed in the search box on Home. */
+    val searchQuery: String = "",
+    /** Words of every topic that match [searchQuery], best match first; empty for a blank query. */
     val searchResults: List<Word> = emptyList(),
     /** Topic chosen in the saved words filter; `null` means "Tất cả". */
     val savedTopicFilter: String? = null,
@@ -51,13 +49,6 @@ internal data class LearningUiState(
     fun topic(id: String?) = topics.firstOrNull { it.id == id }
     fun wordsOf(topicId: String?) = words.filter { it.topicId == topicId }
     val favoriteWords get() = words.filter { it.id in favoriteIds }
-
-    /** The query of the search box on [topicId]'s word list; another topic starts empty. */
-    fun searchQueryFor(topicId: String): String = if (search.topicId == topicId) search.query else ""
-
-    /** Words shown on [topicId]'s word list after the search box. */
-    fun visibleWordsOf(topicId: String): List<Word> =
-        if (search.topicId == topicId) searchResults else wordsOf(topicId)
 }
 
 /** Result of reading one saved quiz attempt for the result screen. */
@@ -83,7 +74,7 @@ private sealed interface RoomData {
  * Shared learning state for the whole navigation graph, scoped to the activity.
  *
  * **State:** topics, the 30 words, saved word ids and quiz history read from Room, plus the
- * word list search query and the saved words topic filter. Filtering happens here with the pure
+ * Home search query and the saved words topic filter. Filtering happens here with the pure
  * functions in `WordFilters.kt`; screens only receive the result and send events back.
  *
  * **Screens:** Home, Topics, Word list, Flashcard, Quiz (word list), Result, Saved words and
@@ -104,7 +95,7 @@ internal class LearningViewModel(
     scope: CoroutineScope,
 ) : ViewModel(scope) {
     private val retryCount = MutableStateFlow(0)
-    private val search = MutableStateFlow(WordSearch())
+    private val searchQuery = MutableStateFlow("")
     private val savedTopicFilter = MutableStateFlow<String?>(null)
 
     private val roomData: Flow<RoomData> = retryCount.flatMapLatest {
@@ -133,15 +124,15 @@ internal class LearningViewModel(
 
     val state: StateFlow<LearningUiState> = combine(
         roomData,
-        search,
+        searchQuery,
         savedTopicFilter,
-    ) { data, search, topicFilter ->
+    ) { data, query, topicFilter ->
         when (data) {
-            RoomData.Loading -> LearningUiState(loading = true, search = search, savedTopicFilter = topicFilter)
+            RoomData.Loading -> LearningUiState(loading = true, searchQuery = query, savedTopicFilter = topicFilter)
             is RoomData.Failed -> LearningUiState(
                 loading = false,
                 error = data.message,
-                search = search,
+                searchQuery = query,
                 savedTopicFilter = topicFilter,
             )
             is RoomData.Loaded -> {
@@ -153,11 +144,8 @@ internal class LearningViewModel(
                     words = data.words,
                     favoriteIds = data.favoriteIds,
                     attempts = data.attempts,
-                    search = search,
-                    searchResults = filterWords(
-                        filterByTopic(data.words, search.topicId ?: NO_TOPIC),
-                        search.query,
-                    ),
+                    searchQuery = query,
+                    searchResults = lookUpWords(data.words, query),
                     savedTopicFilter = topicFilter,
                     filteredFavoriteWords = filterByTopic(favorites, topicFilter),
                 )
@@ -170,11 +158,9 @@ internal class LearningViewModel(
         retryCount.update { it + 1 }
     }
 
-    fun setSearchQuery(topicId: String, query: String) {
-        search.value = WordSearch(topicId, query)
+    fun setSearchQuery(query: String) {
+        searchQuery.value = query
     }
-
-    fun clearSearch(topicId: String) = setSearchQuery(topicId, "")
 
     /** `null` shows every saved word. */
     fun setSavedTopicFilter(topicId: String?) {
@@ -199,11 +185,6 @@ internal class LearningViewModel(
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
             LearningViewModel(repository, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) as T
-    }
-
-    private companion object {
-        /** No word has this topic, so a search without a topic matches nothing. */
-        const val NO_TOPIC = ""
     }
 }
 

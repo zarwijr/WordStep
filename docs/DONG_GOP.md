@@ -30,7 +30,9 @@ Số commit không tính merge, từ `git shortlog -sn --no-merges main`: `zarwi
 | 16–17/12 | `QuizQuestionFactory` dùng chung (#20), P1 dùng factory trong luồng học (#21) | P4, P1 |
 | 15–18/12 | Kiểm thử tích hợp A–G trên Android 17, phát hiện và sửa lỗi L06 (#18) | P6 |
 | 20/12 | Merge #18, sửa tiếp L06 (giữ thông báo lỗi khi hẹn lại thất bại), sửa L04 phần 2, nâng bản 1.0.0, hồ sơ kỹ thuật | P1 (có dùng AI, xem bên dưới) |
+| 20/12 | Tìm kiếm trong chủ đề, bộ lọc Từ đã lưu, xử lý lỗi Room, README tiếng Anh, bản 1.0.1 (#22) | P1 (có dùng AI) |
+| 22/12 | Chuyển tìm kiếm ra Trang chủ, bỏ ô tìm trong từng chủ đề, bản 1.0.2 | P1 (có dùng AI) |
 
 ## Ghi chú dùng công cụ AI
 
-Một phần commit trên tài khoản `zarwijr` được làm với trợ giúp của Codex và Claude (review PR, sửa lỗi ghép, kiểm thử trên emulator, các thay đổi ngày 20/12). Commit do Claude tạo có dòng `Co-Authored-By: Claude`. Nhóm cần khai báo việc này trong phụ lục dùng AI của report. Các thành viên khác tự khai báo nếu đã dùng AI cho phần của mình.
+Một phần commit trên tài khoản `zarwijr` được làm với trợ giúp của Codex và Claude (review PR, sửa lỗi ghép, kiểm thử trên emulator, các thay đổi ngày 20/12 và 22/12). Commit do Claude tạo có dòng `Co-Authored-By: Claude`. Nhóm cần khai báo việc này trong phụ lục dùng AI của report. Các thành viên khác tự khai báo nếu đã dùng AI cho phần của mình.

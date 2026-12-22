@@ -50,4 +50,16 @@ class WordFiltersTest {
         assertEquals(all, filterByTopic(all, null))
         assertTrue(filterByTopic(all, "unknown-topic").isEmpty())
     }
+
+    @Test
+    fun lookUpWords_blankQueryFindsNothing() {
+        assertTrue(lookUpWords(WordStepSeedData.words, "   ").isEmpty())
+    }
+
+    @Test
+    fun lookUpWords_putsExactThenPrefixMatchesFirst() {
+        val base = WordStepSeedData.words.first()
+        val words = listOf("Steam", "Teacher", "Tea").map { base.copy(id = it, english = it, vietnamese = "-") }
+        assertEquals(listOf("Tea", "Teacher", "Steam"), lookUpWords(words, "tea").map { it.english })
+    }
 }
