@@ -89,20 +89,21 @@ Trên Windows: `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lin
 
 APK debug nằm ở `app/build/outputs/apk/debug/app-debug.apk`.
 
-### Kết quả bản 1.0.2 (nhánh `feature/home-search`, 22/12/2026)
+### Kết quả bản 1.0.3 (nhánh `feature/large-vocabulary`, 23/12/2026)
 
 | Kiểm tra | Kết quả |
 | --- | --- |
 | `assembleDebug` | Đạt |
-| Unit test | 69/69 đạt, 0 lỗi |
+| Unit test | 73/73 đạt, 0 lỗi |
 | Lint | 0 lỗi, chỉ có cảnh báo |
-| Chạy trên emulator Android 17 (API 37) | Bản 1.0.0: học chủ đề, làm quiz 5 câu, xem Kết quả, tắt và mở lại app vẫn còn lượt quiz. Bản 1.0.1: lọc ở Từ đã lưu, màn dọc và ngang. Bản 1.0.2: tra từ ở Trang chủ (gõ nhanh, xoay màn hình, mở chủ đề từ kết quả, không có kết quả), rồi chạy lại flashcard, quiz, kết quả, tiến độ, Từ đã lưu và nhắc học |
+| Chạy trên emulator Android 17 (API 37) | Bản 1.0.0: học chủ đề, làm quiz 5 câu, xem Kết quả, tắt và mở lại app vẫn còn lượt quiz. Bản 1.0.1: lọc ở Từ đã lưu, màn dọc và ngang. Bản 1.0.2: tra từ ở Trang chủ (gõ nhanh, xoay màn hình, mở chủ đề từ kết quả, không có kết quả), rồi chạy lại flashcard, quiz, kết quả, tiến độ, Từ đã lưu và nhắc học. Bản 1.0.3: nâng cấp từ 1.0.2 vẫn còn từ đã lưu và lịch sử quiz, làm quiz mới, cuộn, lọc và bỏ từ ở Từ đã lưu, tra từ với 20.000 từ thử nghiệm. Checklist thủ công 39 ca chưa chạy lại trên 1.0.3 |
 
 | Nhóm unit test | Số test |
 | --- | --- |
 | `ui.flashcard.FlashcardNavigationTest` (P3) | 4 |
 | `ui.quiz.QuizScreenTest`, `ui.quiz.QuizQuestionFactoryTest` (P4) | 12 |
-| `data.QuizSubmissionValidationTest`, `data.RoomWordStepRepositoryTest` (P5) | 8 |
+| `data.QuizSubmissionValidationTest`, `data.RoomWordStepRepositoryTest` (P5) | 9 |
+| `data.WordStepSeedDataTest` (đọc bảng từ và chủ đề) | 3 |
 | `reminder.*Test` (P6) | 24 |
 | `navigation.NavigationGlueTest` (P1) | 6 |
 | `navigation.WordFiltersTest` (tìm kiếm, lọc) | 9 |
