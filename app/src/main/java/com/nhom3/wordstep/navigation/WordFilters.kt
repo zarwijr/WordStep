@@ -33,6 +33,23 @@ internal fun filterWords(words: List<Word>, query: String): List<Word> {
     }
 }
 
+/**
+ * Quick lookup for the search box on Home: words of every topic that match [query], with an exact
+ * match first, then words that start with it, then the rest. A blank query finds nothing.
+ */
+internal fun lookUpWords(words: List<Word>, query: String): List<Word> {
+    val needle = normalizeForSearch(query)
+    if (needle.isEmpty()) return emptyList()
+    return filterWords(words, query).sortedBy { word ->
+        val texts = listOf(normalizeForSearch(word.english), normalizeForSearch(word.vietnamese))
+        when {
+            needle in texts -> 0
+            texts.any { it.startsWith(needle) } -> 1
+            else -> 2
+        }
+    }
+}
+
 /** Words of one topic; `null` means "Tất cả" and keeps every word. */
 internal fun filterByTopic(words: List<Word>, topicId: String?): List<Word> =
     if (topicId == null) words else words.filter { it.topicId == topicId }

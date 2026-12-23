@@ -1,4 +1,4 @@
-# Hồ sơ kỹ thuật WordStep (bản 1.0.1)
+# Hồ sơ kỹ thuật WordStep (bản 1.0.2)
 
 Tài liệu này mô tả đúng mã nguồn đang có trên `main`. Đây là tài liệu kỹ thuật cho nhóm tra cứu, không phải report của môn.
 
@@ -7,13 +7,13 @@ Tài liệu này mô tả đúng mã nguồn đang có trên `main`. Đây là t
 | Mục | Giá trị |
 | --- | --- |
 | `applicationId` | `com.nhom3.wordstep` |
-| Phiên bản | `versionName 1.0.1`, `versionCode 2` |
+| Phiên bản | `versionName 1.0.2`, `versionCode 3` |
 | `minSdk` / `targetSdk` | 24 / 35 |
 | Ngôn ngữ, UI | Kotlin, Jetpack Compose, Material 3 |
 | Điều hướng | Navigation Compose 2.10.2 |
 | Lưu trữ | Room 2.7.1 (KSP) cho chủ đề, từ và lượt quiz; SharedPreferences cho từ yêu thích và cài đặt nhắc học |
 | Nhắc học | `AlarmManager` + `BroadcastReceiver`, kênh thông báo `study_reminder` |
-| Unit test | JUnit 4.13.2, 67 test trong `app/src/test` |
+| Unit test | JUnit 4.13.2, 69 test trong `app/src/test` |
 | Mạng | Không dùng. App chạy hoàn toàn offline |
 
 ## 2. Cấu trúc mã nguồn
@@ -38,7 +38,7 @@ app/src/main/java/com/nhom3/wordstep/
 
 | Route | Màn hình |
 | --- | --- |
-| `home` | Trang chủ |
+| `home` | Trang chủ, có ô tra từ trong mọi chủ đề |
 | `topics` | Khám phá chủ đề |
 | `words/{topicId}` | Danh sách 10 từ của chủ đề |
 | `flashcards/{topicId}` | Flashcard |
@@ -63,7 +63,9 @@ Màn hình Compose chỉ nhận state và gửi sự kiện qua callback. ViewMo
 
 Nhóm dùng `StateFlow` thay cho LiveData vì Room đã trả về `Flow`: dữ liệu đi trong một chuỗi coroutine và Flow (`combine`, `catch`, `stateIn`) mà không phải đổi kiểu. Compose đọc state bằng `collectAsStateWithLifecycle`, dừng thu thập khi màn hình ở nền giống LiveData. Đề mục II.3 của đề bài có nêu StateFlow. Mọi màn hình đọc state theo cùng một cách đó. ViewModel sống qua lần xoay màn hình nên từ khóa tìm kiếm và bộ lọc vẫn giữ nguyên.
 
-Tìm kiếm và lọc nằm trong `LearningViewModel`: từ khóa và chủ đề lọc là `MutableStateFlow`, được `combine` với Flow từ repository. Hai hàm thuần `filterWords(words, query)` và `filterByTopic(words, topicId)` ở `navigation/WordFilters.kt` làm phần lọc; tìm kiếm không phân biệt hoa thường, dấu cách thừa và dấu tiếng Việt.
+Tìm kiếm và lọc nằm trong `LearningViewModel`: từ khóa và chủ đề lọc là `MutableStateFlow`, được `combine` với Flow từ repository. Các hàm thuần ở `navigation/WordFilters.kt` làm phần lọc: `lookUpWords(words, query)` cho ô tra từ ở Trang chủ, `filterByTopic(words, topicId)` cho Từ đã lưu. Tìm kiếm không phân biệt hoa thường, dấu cách thừa và dấu tiếng Việt.
+
+Từ bản 1.0.2, app chỉ có một ô tìm kiếm, đặt ở Trang chủ và tìm trong mọi chủ đề. Mỗi kết quả hiện nghĩa tiếng Việt và nút mở chủ đề của từ đó. Từ khớp hoàn toàn đứng trước, rồi đến từ bắt đầu bằng từ khóa; Trang chủ hiện tối đa 10 kết quả. Ô tìm trong từng chủ đề của bản 1.0.1 đã bỏ. Ô nhập tự giữ chữ đang gõ (`rememberSaveable`) và gửi từng thay đổi cho ViewModel; nếu lấy chữ ngược lại từ `StateFlow` thì gõ nhanh sẽ bị đảo chữ.
 
 ## 5. Luồng dữ liệu
 
@@ -87,14 +89,14 @@ Trên Windows: `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lin
 
 APK debug nằm ở `app/build/outputs/apk/debug/app-debug.apk`.
 
-### Kết quả bản 1.0.1 (nhánh `feature/grading-fixes`, 20/12/2026)
+### Kết quả bản 1.0.2 (nhánh `feature/home-search`, 22/12/2026)
 
 | Kiểm tra | Kết quả |
 | --- | --- |
 | `assembleDebug` | Đạt |
-| Unit test | 67/67 đạt, 0 lỗi (55 test cũ và 12 test mới) |
+| Unit test | 69/69 đạt, 0 lỗi |
 | Lint | 0 lỗi, chỉ có cảnh báo |
-| Chạy trên emulator Android 17 (API 37) | Bản 1.0.0: học chủ đề, làm quiz 5 câu, xem Kết quả, tắt và mở lại app vẫn còn lượt quiz. Bản 1.0.1: tìm kiếm ở Danh sách từ và lọc ở Từ đã lưu, màn dọc và ngang |
+| Chạy trên emulator Android 17 (API 37) | Bản 1.0.0: học chủ đề, làm quiz 5 câu, xem Kết quả, tắt và mở lại app vẫn còn lượt quiz. Bản 1.0.1: lọc ở Từ đã lưu, màn dọc và ngang. Bản 1.0.2: tra từ ở Trang chủ (gõ nhanh, xoay màn hình, mở chủ đề từ kết quả, không có kết quả), rồi chạy lại flashcard, quiz, kết quả, tiến độ, Từ đã lưu và nhắc học |
 
 | Nhóm unit test | Số test |
 | --- | --- |
@@ -103,7 +105,7 @@ APK debug nằm ở `app/build/outputs/apk/debug/app-debug.apk`.
 | `data.QuizSubmissionValidationTest`, `data.RoomWordStepRepositoryTest` (P5) | 8 |
 | `reminder.*Test` (P6) | 24 |
 | `navigation.NavigationGlueTest` (P1) | 6 |
-| `navigation.WordFiltersTest` (tìm kiếm, lọc) | 7 |
+| `navigation.WordFiltersTest` (tìm kiếm, lọc) | 9 |
 | `navigation.LearningViewModelTest` (lỗi Room, thử lại, tìm kiếm, bộ lọc, nộp bài không hợp lệ) | 5 |
 | `data.content.VocabularyCatalogTest` (P2) | 1 |
 
@@ -123,7 +125,7 @@ App chạy offline, không gọi mạng, nên không có lỗi mạng hay hết 
 | Chủ đề thiếu từ hoặc dữ liệu quiz sai | Không tạo quiz; màn quiz hiện "Chưa thể bắt đầu quiz" kèm lý do | `navigation/QuizBuilder.kt`, `ui/quiz/QuizScreen.kt` |
 | Đọc kết quả quiz lỗi hoặc không còn lượt quiz | Lỗi đọc: thẻ lỗi kèm nút **Thử lại**. Không còn lượt quiz: "Không tìm thấy kết quả" kèm nút Học lại | `LearningViewModel.loadResult`, `WordStepApp.kt` |
 | Mở chủ đề không tồn tại | Danh sách từ hiện "Không tìm thấy chủ đề" | `ui/topics/WordListScreen.kt` |
-| Tìm kiếm không có kết quả | Thẻ "Không tìm thấy từ phù hợp" | `ui/topics/WordListScreen.kt` |
+| Tìm kiếm không có kết quả | Thẻ "Không tìm thấy từ phù hợp" ở Trang chủ | `WordStepApp.kt` (`WordSearchResults`) |
 | Lọc Từ đã lưu theo chủ đề chưa có từ nào | Thẻ "Chưa có từ đã lưu trong chủ đề này" | `ui/saved/SavedWordsScreen.kt` |
 | Từ chối quyền thông báo | Công tắc giữ tắt, hiện cảnh báo và nút mở cài đặt thông báo | `reminder/ReminderViewModel.kt`, `ui/reminder/ReminderSettingsScreen.kt` |
 | Giờ nhắc không hợp lệ, hẹn báo thức lỗi | Hiện thông báo lỗi, không crash; người dùng tắt bật lại để hẹn lại | `ReminderViewModel.kt` |

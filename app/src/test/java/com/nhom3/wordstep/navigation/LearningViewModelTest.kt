@@ -54,20 +54,22 @@ class LearningViewModelTest {
     }
 
     @Test
-    fun searchQuery_filtersOnlyThatTopic_andOtherTopicsStartEmpty() = runBlocking {
+    fun searchQuery_findsWordsOfEveryTopic_andClearsToNothing() = runBlocking {
         val viewModel = LearningViewModel(FakeRepository(), scope)
-        viewModel.await { !it.loading }
+        assertTrue(viewModel.await { !it.loading }.searchResults.isEmpty())
 
-        viewModel.setSearchQuery("food-drinks", "  TÁO ")
-        val state = viewModel.await { it.search.query == "  TÁO " }
+        viewModel.setSearchQuery("  TÁO ")
+        val apple = viewModel.await { it.searchQuery == "  TÁO " }
+        assertEquals(listOf("food-drinks-apple"), apple.searchResults.map { it.id })
+        assertEquals("Đồ ăn và thức uống", apple.topic(apple.searchResults.single().topicId)?.titleVi)
 
-        assertEquals(listOf("Apple"), state.visibleWordsOf("food-drinks").map { it.english })
-        assertEquals("  TÁO ", state.searchQueryFor("food-drinks"))
-        assertEquals("", state.searchQueryFor("daily-life"))
-        assertEquals(10, state.visibleWordsOf("daily-life").size)
+        viewModel.setSearchQuery("notebook")
+        val notebook = viewModel.await { it.searchQuery == "notebook" }
+        assertEquals("school-work", notebook.searchResults.first().topicId)
+        assertEquals(10, notebook.wordsOf("food-drinks").size)
 
-        viewModel.clearSearch("food-drinks")
-        assertEquals(10, viewModel.await { it.search.query.isEmpty() }.visibleWordsOf("food-drinks").size)
+        viewModel.setSearchQuery("")
+        assertTrue(viewModel.await { it.searchQuery.isEmpty() }.searchResults.isEmpty())
     }
 
     @Test

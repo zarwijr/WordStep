@@ -1,11 +1,14 @@
 package com.nhom3.wordstep
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -15,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -22,6 +26,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -32,11 +37,13 @@ import androidx.navigation.navArgument
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -64,6 +71,9 @@ private val topicAccents = mapOf(
     "daily-life" to Color(0xFFF4EACB),
     "school-work" to Color(0xFFDFE7FA),
 )
+
+/** Home shows the best matches only, so the page stays light when the word library grows. */
+private const val MAX_SEARCH_RESULTS = 10
 
 @Composable
 internal fun WordStepApp() {
@@ -93,8 +103,8 @@ internal fun WordStepApp() {
         NavHost(nav, startDestination = "home", modifier = Modifier.padding(insets).consumeWindowInsets(insets)) {
             composable("home") {
                 HomeScreen(
-                    topics = data.topics,
-                    loadError = data.error,
+                    data = data,
+                    onSearch = learning::setSearchQuery,
                     onRetry = learning::retry,
                     onTopics = openTopics,
                     onTopic = openWords,
@@ -118,12 +128,9 @@ internal fun WordStepApp() {
                 LearningGate(data, back, learning::retry) {
                     WordListScreen(
                         topic = data.topic(topicId)?.toContent(),
-                        words = data.visibleWordsOf(topicId).map { it.toContent() },
+                        words = data.wordsOf(topicId).map { it.toContent() },
                         onStartLearning = { nav.navigate(topicRoute("flashcards", it)) },
                         onBack = back,
-                        searchQuery = data.searchQueryFor(topicId),
-                        onSearchQueryChange = { learning.setSearchQuery(topicId, it) },
-                        totalWordCount = data.wordsOf(topicId).size,
                     )
                 }
             }
@@ -314,13 +321,24 @@ private fun LoadingPage(onBack: () -> Unit) {
 
 @Composable
 private fun HomeScreen(
-    topics: List<Topic>,
-    loadError: String?,
+    data: LearningUiState,
+    onSearch: (String) -> Unit,
     onRetry: () -> Unit,
     onTopics: () -> Unit,
     onTopic: (String) -> Unit,
     onSettings: () -> Unit,
 ) {
+    val searching = data.searchQuery.isNotBlank()
+    // The field owns its text: a value that comes back through the async StateFlow lags behind the
+    // keyboard and would drop or reorder letters. The ViewModel gets every edit for the lookup.
+    var searchText by rememberSaveable { mutableStateOf(data.searchQuery) }
+    val search: (String) -> Unit = {
+        searchText = it
+        onSearch(it)
+    }
+    // After process death the text is restored but the ViewModel starts with a blank query.
+    LaunchedEffect(Unit) { onSearch(searchText) }
+    BackHandler(enabled = searchText.isNotEmpty()) { search("") }
     ContentPage {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(WordStepSpacing.small)) {
@@ -329,6 +347,12 @@ private fun HomeScreen(
             IconButton(onClick = onSettings, modifier = Modifier.semantics { contentDescription = "Cài đặt nhắc học" }) {
                 Text("⚙", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineSmall)
             }
+        }
+        WordSearchField(searchText, search)
+        if (data.error != null) ErrorCard("Có lỗi khi tải dữ liệu", data.error, "Thử lại", onRetry)
+        if (searching) {
+            if (!data.loading && data.error == null) WordSearchResults(data.searchResults, data::topic, onTopic)
+            return@ContentPage
         }
         Column(verticalArrangement = Arrangement.spacedBy(WordStepSpacing.small)) {
             Text("Sẵn sàng học chưa?", Modifier.semantics { heading() },
@@ -346,15 +370,68 @@ private fun HomeScreen(
             }
             WordStepPrimaryButton("Bắt đầu học", onTopics)
         }
-        if (loadError != null) ErrorCard("Có lỗi khi tải dữ liệu", loadError, "Thử lại", onRetry)
         Text("Khám phá chủ đề", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(WordStepSpacing.small)) {
-            topics.take(2).forEach { topic ->
+            data.topics.take(2).forEach { topic ->
                 WordStepCard(Modifier.weight(1f).heightIn(min = 146.dp), onClick = { onTopic(topic.id) }) {
                     TopicBadge(topic, 48)
                     Text(topic.titleEn, style = MaterialTheme.typography.titleMedium)
                     Text("Từ vựng", style = MaterialTheme.typography.bodyMedium)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WordSearchField(query: String, onQueryChange: (String) -> Unit) {
+    val focusManager = LocalFocusManager.current
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text("Tra từ") },
+        placeholder = { Text("Tiếng Anh hoặc tiếng Việt") },
+        singleLine = true,
+        shape = MaterialTheme.shapes.medium,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+        trailingIcon = if (query.isEmpty()) null else {
+            {
+                IconButton(
+                    onClick = { onQueryChange("") },
+                    modifier = Modifier.semantics { contentDescription = "Xóa ô tìm kiếm" },
+                ) { Text("×", style = MaterialTheme.typography.titleLarge) }
+            }
+        },
+    )
+}
+
+/** Meaning of each matching word, with a button that opens the topic it belongs to. */
+@Composable
+private fun WordSearchResults(words: List<Word>, topicOf: (String) -> Topic?, onTopic: (String) -> Unit) {
+    if (words.isEmpty()) {
+        WordStepCard {
+            Text("Không tìm thấy từ phù hợp", style = MaterialTheme.typography.titleMedium)
+            Text("Thử từ khóa khác bằng tiếng Anh hoặc tiếng Việt, hoặc xóa ô tìm kiếm.")
+        }
+        return
+    }
+    if (words.size > MAX_SEARCH_RESULTS) {
+        Text("Hiện $MAX_SEARCH_RESULTS trong ${words.size} kết quả. Gõ thêm để thu hẹp.")
+    }
+    words.take(MAX_SEARCH_RESULTS).forEach { word ->
+        WordStepCard {
+            Row(verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(WordStepSpacing.regular)) {
+                Text(word.icon, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.headlineMedium)
+                Column(Modifier.weight(1f)) {
+                    Text(word.english, style = MaterialTheme.typography.titleLarge)
+                    Text(word.vietnamese, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            topicOf(word.topicId)?.let { topic ->
+                WordStepSecondaryButton("Mở chủ đề: ${topic.titleVi}") { onTopic(topic.id) }
             }
         }
     }

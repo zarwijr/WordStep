@@ -13,7 +13,7 @@ WordStep dùng Material 3 trên Jetpack Compose. Nền hồng phấn `#FFF4F6`, 
 
 ## Bàn giao màn hình
 
-- **Trang chủ:** Một hành động chính “Bắt đầu học”. Thẻ bắt đầu có hình thẻ từ. Hai thẻ chủ đề nổi bật nằm phía dưới, thanh Trang chủ / Chủ đề / Ôn tập ghim cuối màn hình. Từ đã lưu và Tiến độ nằm trong Ôn tập.
+- **Trang chủ:** Một hành động chính “Bắt đầu học”. Từ bản 1.0.2 có ô “Tra từ” dưới tên app: khi gõ, kết quả (từ, nghĩa tiếng Việt, nút mở chủ đề) thay cho phần bên dưới; xóa ô thì trở lại như cũ. Thẻ bắt đầu có hình thẻ từ. Hai thẻ chủ đề nổi bật nằm phía dưới, thanh Trang chủ / Chủ đề / Ôn tập ghim cuối màn hình. Từ đã lưu và Tiến độ nằm trong Ôn tập.
 - **Chủ đề, danh sách từ (P2):** Tiêu đề tiếng Việt rõ, kèm tiếng Anh. Nhấn thẻ chủ đề để mở từ. Thay dữ liệu mẫu bằng bộ từ dùng chung.
 - **Flashcard (P3):** Ưu tiên từ đang học. Giữ một nút có chữ để đổi mặt thẻ, hiển thị thứ tự thẻ và câu ví dụ.
 - **Quiz, kết quả (P4):** Hiện số câu, thanh tiến độ, câu hỏi và đáp án. Dùng lời phản hồi bên cạnh màu. Kết quả dựa trên lựa chọn; cho ôn lại. Bản mẫu có ba flashcard và một câu quiz với bốn lựa chọn mỗi chủ đề để xem giao diện. P4 nối quiz thật 5 câu.

@@ -1,11 +1,11 @@
 # WordStep
 
-WordStep is an offline Android app that helps Vietnamese learners study English vocabulary one topic at a time. It is the group project of Nhóm 3 (IT133IU Mobile Application). Version 1.0.1.
+WordStep is an offline Android app that helps Vietnamese learners study English vocabulary one topic at a time. It is the group project of Nhóm 3 (IT133IU Mobile Application). Version 1.0.2.
 
 ## Features
 
 - **Topics and word lists:** three topics (Food & Drinks, Daily Life, School & Work) with 10 words each, a Vietnamese meaning and an example sentence.
-- **Search:** the word list has a search box that matches English or Vietnamese, ignoring case, extra spaces and Vietnamese diacritics.
+- **Word lookup:** the search box on Home looks through every topic in English or Vietnamese, ignoring case, extra spaces and Vietnamese diacritics. Each result shows the Vietnamese meaning and a button that opens its topic.
 - **Flashcards:** flip a card to see the meaning and example, move forward and back, save a word as a favourite.
 - **Quiz:** 5 questions per topic, 4 choices each, feedback in text and colour, score and words to review on the result screen.
 - **Saved words:** all favourites, with filter chips to show one topic at a time.
@@ -28,7 +28,7 @@ Compose screens  ──events──▶  ViewModel  ──calls──▶  WordSte
 | `QuizViewModel` | quiz save state (`Idle`, `Saving`, `Saved`, `Failed`) | Quiz |
 | `ReminderViewModel` | reminder on/off, time, permission and message | Reminder settings |
 
-State is exposed as `StateFlow`, not LiveData. Room already returns `Flow`, so data stays in one coroutine pipeline (`combine`, `catch`, `stateIn`), and Compose reads it with `collectAsStateWithLifecycle`, which pauses collection in the background as LiveData would. Filtering is done in `LearningViewModel` with pure functions (`filterWords`, `filterByTopic`) that are unit-tested. Room read errors become an error state with a "Thử lại" (retry) button instead of a crash; see [Error handling](docs/HO_SO_KY_THUAT.md#7-xử-lý-lỗi-error-handling).
+State is exposed as `StateFlow`, not LiveData. Room already returns `Flow`, so data stays in one coroutine pipeline (`combine`, `catch`, `stateIn`), and Compose reads it with `collectAsStateWithLifecycle`, which pauses collection in the background as LiveData would. Filtering is done in `LearningViewModel` with pure functions (`lookUpWords`, `filterByTopic`) that are unit-tested. Room read errors become an error state with a "Thử lại" (retry) button instead of a crash; see [Error handling](docs/HO_SO_KY_THUAT.md#7-xử-lý-lỗi-error-handling).
 
 **Stack:** Kotlin, Jetpack Compose, Material 3, Navigation Compose, Room (KSP), coroutines and Flow, `AlarmManager` for reminders, JUnit 4. `minSdk 24`, `targetSdk 35`. No network access.
 
@@ -62,7 +62,7 @@ More detail (routes, data flow, test counts, known limits) is in the [technical 
 
 ## Tiếng Việt
 
-App Android học từ vựng tiếng Anh theo chủ đề của Nhóm 3, bản 1.0.1. Dùng Kotlin, Jetpack Compose, Material 3, Navigation Compose và Room. Mở thư mục này trong Android Studio để đồng bộ Gradle.
+App Android học từ vựng tiếng Anh theo chủ đề của Nhóm 3, bản 1.0.2. Dùng Kotlin, Jetpack Compose, Material 3, Navigation Compose và Room. Mở thư mục này trong Android Studio để đồng bộ Gradle.
 
 - [Hồ sơ kỹ thuật](docs/HO_SO_KY_THUAT.md): cấu trúc mã, route, luồng dữ liệu, cách build và kết quả kiểm thử.
 - [Đóng góp mã nguồn](docs/DONG_GOP.md): phần việc của từng thành viên theo lịch sử git.
