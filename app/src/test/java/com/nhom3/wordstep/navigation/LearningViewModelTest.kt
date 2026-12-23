@@ -49,8 +49,8 @@ class LearningViewModelTest {
         viewModel.retry()
 
         val loaded = viewModel.await { !it.loading && it.error == null }
-        assertEquals(30, loaded.words.size)
-        assertEquals(3, loaded.topics.size)
+        assertEquals(WordStepSeedData.words, loaded.words)
+        assertEquals(WordStepSeedData.topics, loaded.topics)
     }
 
     @Test
@@ -66,7 +66,10 @@ class LearningViewModelTest {
         viewModel.setSearchQuery("notebook")
         val notebook = viewModel.await { it.searchQuery == "notebook" }
         assertEquals("school-work", notebook.searchResults.first().topicId)
-        assertEquals(10, notebook.wordsOf("food-drinks").size)
+        assertEquals(
+            WordStepSeedData.words.filter { it.topicId == "food-drinks" },
+            notebook.wordsOf("food-drinks"),
+        )
 
         viewModel.setSearchQuery("")
         assertTrue(viewModel.await { it.searchQuery.isEmpty() }.searchResults.isEmpty())
@@ -138,8 +141,7 @@ private class FakeRepository(
         emit(WordStepSeedData.topics)
     }
 
-    override fun observeWordsByTopic(topicId: String): Flow<List<Word>> =
-        flowOf(WordStepSeedData.words.filter { it.topicId == topicId })
+    override fun observeWords(): Flow<List<Word>> = flowOf(WordStepSeedData.words)
 
     override fun observeFavoriteWordIds(): Flow<Set<String>> = favoriteIds
 

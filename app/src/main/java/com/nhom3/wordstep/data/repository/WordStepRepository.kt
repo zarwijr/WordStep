@@ -23,14 +23,17 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 interface WordStepRepository {
     fun observeTopics(): Flow<List<Topic>>
+    fun observeWords(): Flow<List<Word>>
     fun observeWordsByTopic(topicId: String): Flow<List<Word>>
     suspend fun getWordsByIds(wordIds: List<String>): List<Word>
 
@@ -121,6 +124,9 @@ class RoomWordStepRepository internal constructor(
     )
 
     private val seedMutex = Mutex()
+
+    @Volatile
+    private var seeded = false
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     init {
@@ -131,6 +137,9 @@ class RoomWordStepRepository internal constructor(
 
     override fun observeTopics(): Flow<List<Topic>> =
         dao.observeTopics().map { list -> list.map { it.toModel() } }
+
+    override fun observeWords(): Flow<List<Word>> =
+        dao.observeAllWords().map { list -> list.map { it.toModel() } }
 
     override fun observeWordsByTopic(topicId: String): Flow<List<Word>> =
         dao.observeWordsByTopic(topicId).map { list -> list.map { it.toModel() } }
@@ -206,37 +215,48 @@ class RoomWordStepRepository internal constructor(
     override fun observeQuizHistory(): Flow<List<QuizAttemptSummary>> =
         dao.observeQuizAttempts().map { list -> list.map { it.toSummary() } }
 
+    /**
+     * Copies new and changed seed rows into Room, once per process. Rows are compared by content, so
+     * an installed app also gets a corrected meaning when the number of words stays the same.
+     * Rows are updated in place and never deleted: saved words and quiz history stay valid.
+     */
     suspend fun ensureSeeded() {
+        if (seeded) return
         seedMutex.withLock {
-            if (dao.countTopics() >= WordStepSeedData.topics.size &&
-                dao.countWords() >= WordStepSeedData.words.size
-            ) {
-                return
+            if (seeded) return
+            withContext(Dispatchers.IO) {
+                val storedTopics = dao.observeTopics().first().toSet()
+                val storedWords = dao.observeAllWords().first().toSet()
+                val topics = WordStepSeedData.topics
+                    .mapIndexed { index, topic -> topic.toEntity(index) }
+                    .filterNot { it in storedTopics }
+                val words = WordStepSeedData.words
+                    .mapIndexed { index, word -> word.toEntity(index) }
+                    .filterNot { it in storedWords }
+                if (topics.isNotEmpty() || words.isNotEmpty()) dao.seedCatalog(topics, words)
             }
-            val topicEntities = WordStepSeedData.topics.mapIndexed { index, topic ->
-                TopicEntity(
-                    id = topic.id,
-                    titleVi = topic.titleVi,
-                    titleEn = topic.titleEn,
-                    icon = topic.icon,
-                    displayOrder = index,
-                )
-            }
-            val wordEntities = WordStepSeedData.words.mapIndexed { index, word ->
-                WordEntity(
-                    id = word.id,
-                    topicId = word.topicId,
-                    english = word.english,
-                    vietnamese = word.vietnamese,
-                    exampleSentence = word.exampleSentence,
-                    exampleVi = word.exampleVi,
-                    icon = word.icon,
-                    sortOrder = index,
-                )
-            }
-            dao.seedCatalog(topicEntities, wordEntities)
+            seeded = true
         }
     }
+
+    private fun Topic.toEntity(order: Int) = TopicEntity(
+        id = id,
+        titleVi = titleVi,
+        titleEn = titleEn,
+        icon = icon,
+        displayOrder = order,
+    )
+
+    private fun Word.toEntity(order: Int) = WordEntity(
+        id = id,
+        topicId = topicId,
+        english = english,
+        vietnamese = vietnamese,
+        exampleSentence = exampleSentence,
+        exampleVi = exampleVi,
+        icon = icon,
+        sortOrder = order,
+    )
 
     companion object {
         @Volatile

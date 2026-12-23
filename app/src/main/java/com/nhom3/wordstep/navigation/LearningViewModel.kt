@@ -9,6 +9,7 @@ import com.nhom3.wordstep.data.model.Topic
 import com.nhom3.wordstep.data.model.Word
 import com.nhom3.wordstep.data.repository.WordStepRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,7 +21,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -43,12 +45,14 @@ internal data class LearningUiState(
     val searchResults: List<Word> = emptyList(),
     /** Topic chosen in the saved words filter; `null` means "Tất cả". */
     val savedTopicFilter: String? = null,
+    /** Every saved word. */
+    val favoriteWords: List<Word> = emptyList(),
     /** Saved words after [savedTopicFilter]. */
     val filteredFavoriteWords: List<Word> = emptyList(),
+    private val wordsByTopic: Map<String, List<Word>> = emptyMap(),
 ) {
     fun topic(id: String?) = topics.firstOrNull { it.id == id }
-    fun wordsOf(topicId: String?) = words.filter { it.topicId == topicId }
-    val favoriteWords get() = words.filter { it.id in favoriteIds }
+    fun wordsOf(topicId: String?) = wordsByTopic[topicId].orEmpty()
 }
 
 /** Result of reading one saved quiz attempt for the result screen. */
@@ -59,11 +63,17 @@ internal sealed interface ResultLoad {
     data class Failed(val message: String) : ResultLoad
 }
 
+/** Words prepared once for each change in Room, so a keystroke or a saved word does not redo it. */
+private class WordLibrary(val words: List<Word>) {
+    val byTopic = words.groupBy { it.topicId }
+    val searchIndex = WordSearchIndex(words)
+}
+
 private sealed interface RoomData {
     data object Loading : RoomData
     data class Loaded(
         val topics: List<Topic>,
-        val words: List<Word>,
+        val library: WordLibrary,
         val favoriteIds: Set<String>,
         val attempts: List<QuizAttemptSummary>,
     ) : RoomData
@@ -73,7 +83,7 @@ private sealed interface RoomData {
 /**
  * Shared learning state for the whole navigation graph, scoped to the activity.
  *
- * **State:** topics, the 30 words, saved word ids and quiz history read from Room, plus the
+ * **State:** topics, the words, saved word ids and quiz history read from Room, plus the
  * Home search query and the saved words topic filter. Filtering happens here with the pure
  * functions in `WordFilters.kt`; screens only receive the result and send events back.
  *
@@ -86,6 +96,9 @@ private sealed interface RoomData {
  * screen is in the background, like LiveData does. The course brief (II.3) lists StateFlow.
  * Because the ViewModel outlives rotation, the search query and filter survive it too.
  *
+ * **Threads:** grouping and searching run on [workDispatcher], so typing in the search box stays
+ * smooth when the word list grows.
+ *
  * **Errors:** a Room read that throws becomes [LearningUiState.error] instead of crashing the
  * app; [retry] subscribes to Room again.
  */
@@ -93,27 +106,20 @@ private sealed interface RoomData {
 internal class LearningViewModel(
     private val repository: WordStepRepository,
     scope: CoroutineScope,
+    workDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel(scope) {
     private val retryCount = MutableStateFlow(0)
     private val searchQuery = MutableStateFlow("")
     private val savedTopicFilter = MutableStateFlow<String?>(null)
 
     private val roomData: Flow<RoomData> = retryCount.flatMapLatest {
-        val topicsWithWords = repository.observeTopics().flatMapLatest { topics ->
-            if (topics.isEmpty()) {
-                flowOf(topics to emptyList<Word>())
-            } else {
-                combine(topics.map { repository.observeWordsByTopic(it.id) }) { lists ->
-                    topics to lists.flatMap { it }
-                }
-            }
-        }
         combine(
-            topicsWithWords,
+            repository.observeTopics(),
+            repository.observeWords().map { WordLibrary(it) },
             repository.observeFavoriteWordIds(),
             repository.observeQuizHistory(),
-        ) { (topics, words), favorites, attempts ->
-            RoomData.Loaded(topics, words, favorites, attempts) as RoomData
+        ) { topics, library, favorites, attempts ->
+            RoomData.Loaded(topics, library, favorites, attempts) as RoomData
         }
             .onStart { emit(RoomData.Loading) }
             .catch { error ->
@@ -136,22 +142,26 @@ internal class LearningViewModel(
                 savedTopicFilter = topicFilter,
             )
             is RoomData.Loaded -> {
-                val favorites = data.words.filter { it.id in data.favoriteIds }
+                val words = data.library.words
+                val favorites = words.filter { it.id in data.favoriteIds }
                 LearningUiState(
                     // Room emits empty lists until the first-run seed finishes.
-                    loading = data.words.isEmpty(),
+                    loading = words.isEmpty() || data.topics.isEmpty(),
                     topics = data.topics,
-                    words = data.words,
+                    words = words,
                     favoriteIds = data.favoriteIds,
                     attempts = data.attempts,
                     searchQuery = query,
-                    searchResults = lookUpWords(data.words, query),
+                    searchResults = lookUpWords(data.library.searchIndex, query),
                     savedTopicFilter = topicFilter,
+                    favoriteWords = favorites,
                     filteredFavoriteWords = filterByTopic(favorites, topicFilter),
+                    wordsByTopic = data.library.byTopic,
                 )
             }
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LearningUiState())
+    }.flowOn(workDispatcher)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LearningUiState())
 
     /** Subscribes to Room again after [LearningUiState.error]. */
     fun retry() {

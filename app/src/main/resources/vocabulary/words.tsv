@@ -1,0 +1,31 @@
+id	topicId	english	vietnamese	exampleSentence	exampleVi	icon
+food-drinks-apple	food-drinks	Apple	Quả táo	This apple is very sweet.	Quả táo này rất ngọt.	🍎
+food-drinks-bread	food-drinks	Bread	Bánh mì	Can I have some bread, please?	Cho tôi một ít bánh mì được không?	🍞
+food-drinks-rice	food-drinks	Rice	Cơm / gạo	We usually eat rice for dinner.	Chúng tôi thường ăn cơm vào bữa tối.	🍚
+food-drinks-chicken	food-drinks	Chicken	Thịt gà	My mother is cooking chicken.	Mẹ tôi đang nấu thịt gà.	🍗
+food-drinks-egg	food-drinks	Egg	Trứng	There are three eggs in the fridge.	Có ba quả trứng trong tủ lạnh.	🥚
+food-drinks-water	food-drinks	Water	Nước	I'm thirsty. I need some water.	Tôi khát nước. Tôi cần một ít nước.	💧
+food-drinks-milk	food-drinks	Milk	Sữa	The baby is drinking milk.	Em bé đang uống sữa.	🥛
+food-drinks-juice	food-drinks	Juice	Nước ép	Do you want some orange juice?	Bạn có muốn uống một ít nước cam không?	🧃
+food-drinks-coffee	food-drinks	Coffee	Cà phê	She doesn't like coffee.	Cô ấy không thích cà phê.	☕
+food-drinks-tea	food-drinks	Tea	Trà	My grandfather drinks tea every morning.	Ông tôi uống trà mỗi sáng.	🍵
+daily-life-home	daily-life	Home	Nhà	I go home after school.		🏠
+daily-life-morning	daily-life	Morning	Buổi sáng	I study in the morning.		☀️
+daily-life-clock	daily-life	Clock	Đồng hồ	There is a clock on the wall.		🕒
+daily-life-family	daily-life	Family	Gia đình	My family eats dinner together.		👪
+daily-life-door	daily-life	Door	Cửa ra vào	Please close the door.		🚪
+daily-life-bed	daily-life	Bed	Giường	My bed is next to the window.		🛏️
+daily-life-shirt	daily-life	Shirt	Áo sơ mi	I wear a blue shirt today.		👕
+daily-life-bus	daily-life	Bus	Xe buýt	I take the bus to school.		🚌
+daily-life-park	daily-life	Park	Công viên	We walk in the park every evening.		🌳
+daily-life-sleep	daily-life	Sleep	Ngủ	I sleep for eight hours every night.		🌙
+school-work-notebook	school-work	Notebook	Vở ghi	I write new words in my notebook.		📒
+school-work-pencil	school-work	Pencil	Bút chì	This is my pencil.		✏️
+school-work-desk	school-work	Desk	Bàn học, bàn làm việc	My bag is on the desk.		🪑
+school-work-book	school-work	Book	Quyển sách	I read a book after class.		📖
+school-work-teacher	school-work	Teacher	Giáo viên	Our teacher helps us learn English.		🧑‍🏫
+school-work-student	school-work	Student	Học sinh, sinh viên	She is a student at this school.		🧑‍🎓
+school-work-lesson	school-work	Lesson	Bài học	The English lesson starts at nine.		📝
+school-work-computer	school-work	Computer	Máy tính	I use a computer at work.		💻
+school-work-office	school-work	Office	Văn phòng	My father works in an office.		🏢
+school-work-meeting	school-work	Meeting	Cuộc họp	We have a meeting on Monday.		🤝
