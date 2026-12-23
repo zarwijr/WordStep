@@ -1,6 +1,6 @@
 # WordStep
 
-WordStep is an offline Android app that helps Vietnamese learners study English vocabulary one topic at a time. It is the group project of Nhóm 3 (IT133IU Mobile Application). Version 1.0.2.
+WordStep is an offline Android app that helps Vietnamese learners study English vocabulary one topic at a time. It is the group project of Nhóm 3 (IT133IU Mobile Application). Version 1.0.3.
 
 ## Features
 
@@ -62,7 +62,7 @@ More detail (routes, data flow, test counts, known limits) is in the [technical 
 
 ## Tiếng Việt
 
-App Android học từ vựng tiếng Anh theo chủ đề của Nhóm 3, bản 1.0.2. Dùng Kotlin, Jetpack Compose, Material 3, Navigation Compose và Room. Mở thư mục này trong Android Studio để đồng bộ Gradle.
+App Android học từ vựng tiếng Anh theo chủ đề của Nhóm 3, bản 1.0.3. Dùng Kotlin, Jetpack Compose, Material 3, Navigation Compose và Room. Mở thư mục này trong Android Studio để đồng bộ Gradle.
 
 - [Hồ sơ kỹ thuật](docs/HO_SO_KY_THUAT.md): cấu trúc mã, route, luồng dữ liệu, cách build và kết quả kiểm thử.
 - [Đóng góp mã nguồn](docs/DONG_GOP.md): phần việc của từng thành viên theo lịch sử git.
@@ -73,6 +73,15 @@ App Android học từ vựng tiếng Anh theo chủ đề của Nhóm 3, bản 
 [Mở hướng dẫn nhóm theo thứ tự](docs/START_HERE.md): phần việc từng người, quy ước dữ liệu, thao tác GitHub và bàn giao.
 
 [Xem hướng dẫn clone, đồng bộ nhánh, gửi Pull Request và nhận cập nhật](docs/HUONG_DAN_GITHUB.md).
+
+## Thêm từ hoặc chủ đề
+
+Từ vựng nằm trong hai bảng ở `app/src/main/resources/vocabulary/`. Các cột cách nhau bằng phím Tab, dòng đầu là tên cột.
+
+- `words.tsv`: mỗi từ một dòng. `id` là mã chủ đề, dấu gạch nối rồi đến từ tiếng Anh viết thường, ví dụ `food-drinks-apple`. Không đổi `id` của từ đã phát hành.
+- `topics.tsv`: mỗi chủ đề một dòng. Chủ đề cần ít nhất 5 từ để làm quiz.
+
+Thêm xong, chạy unit test: test báo nếu dòng thiếu cột, trùng mã hoặc sai chủ đề. Máy đã cài app nhận từ mới và nghĩa đã sửa khi mở bản cập nhật.
 
 ## Kiểm thử danh mục từ vựng
 

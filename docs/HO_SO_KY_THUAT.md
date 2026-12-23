@@ -1,4 +1,4 @@
-# Hồ sơ kỹ thuật WordStep (bản 1.0.2)
+# Hồ sơ kỹ thuật WordStep (bản 1.0.3)
 
 Tài liệu này mô tả đúng mã nguồn đang có trên `main`. Đây là tài liệu kỹ thuật cho nhóm tra cứu, không phải report của môn.
 
@@ -7,13 +7,13 @@ Tài liệu này mô tả đúng mã nguồn đang có trên `main`. Đây là t
 | Mục | Giá trị |
 | --- | --- |
 | `applicationId` | `com.nhom3.wordstep` |
-| Phiên bản | `versionName 1.0.2`, `versionCode 3` |
+| Phiên bản | `versionName 1.0.3`, `versionCode 4` |
 | `minSdk` / `targetSdk` | 24 / 35 |
 | Ngôn ngữ, UI | Kotlin, Jetpack Compose, Material 3 |
 | Điều hướng | Navigation Compose 2.10.2 |
 | Lưu trữ | Room 2.7.1 (KSP) cho chủ đề, từ và lượt quiz; SharedPreferences cho từ yêu thích và cài đặt nhắc học |
 | Nhắc học | `AlarmManager` + `BroadcastReceiver`, kênh thông báo `study_reminder` |
-| Unit test | JUnit 4.13.2, 69 test trong `app/src/test` |
+| Unit test | JUnit 4.13.2, 73 test trong `app/src/test` |
 | Mạng | Không dùng. App chạy hoàn toàn offline |
 
 ## 2. Cấu trúc mã nguồn
@@ -22,7 +22,7 @@ Tài liệu này mô tả đúng mã nguồn đang có trên `main`. Đây là t
 app/src/main/java/com/nhom3/wordstep/
 ├── MainActivity.kt, WordStepApp.kt      P1: Activity, NavHost và các route
 ├── navigation/                          P1: LearningViewModel, QuizViewModel, QuizSubmitter, WordFilters (tìm kiếm, lọc)
-├── data/content/VocabularyCatalog.kt    P2: danh mục 3 chủ đề × 10 từ
+├── data/content/VocabularyCatalog.kt    P2: danh mục cho các màn hình chủ đề, lấy từ bảng từ vựng
 ├── data/model/WordStepModels.kt         P5: model dùng chung (Topic, Word, QuizQuestion, …)
 ├── data/local/                          P5: Room entity, DAO, database, dữ liệu nạp sẵn
 ├── data/repository/WordStepRepository.kt P5: repository + kho từ yêu thích
@@ -57,19 +57,19 @@ Màn hình Compose chỉ nhận state và gửi sự kiện qua callback. ViewMo
 
 | ViewModel | Giữ state gì | Màn hình dùng |
 | --- | --- | --- |
-| `LearningViewModel` | Chủ đề, 30 từ, mã từ đã lưu, lịch sử quiz, từ khóa tìm kiếm, bộ lọc Từ đã lưu, lỗi đọc dữ liệu | Trang chủ, Chủ đề, Danh sách từ, Flashcard, Quiz, Kết quả, Từ đã lưu, Tiến độ |
+| `LearningViewModel` | Chủ đề, các từ, mã từ đã lưu, lịch sử quiz, từ khóa tìm kiếm, bộ lọc Từ đã lưu, lỗi đọc dữ liệu | Trang chủ, Chủ đề, Danh sách từ, Flashcard, Quiz, Kết quả, Từ đã lưu, Tiến độ |
 | `QuizViewModel` | Trạng thái lưu bài (`Idle`, `Saving`, `Saved`, `Failed`) qua `QuizSubmitter` | Quiz |
 | `ReminderViewModel` | Bật/tắt, giờ nhắc, thiếu quyền thông báo, thông báo cho người dùng | Cài đặt nhắc học |
 
 Nhóm dùng `StateFlow` thay cho LiveData vì Room đã trả về `Flow`: dữ liệu đi trong một chuỗi coroutine và Flow (`combine`, `catch`, `stateIn`) mà không phải đổi kiểu. Compose đọc state bằng `collectAsStateWithLifecycle`, dừng thu thập khi màn hình ở nền giống LiveData. Đề mục II.3 của đề bài có nêu StateFlow. Mọi màn hình đọc state theo cùng một cách đó. ViewModel sống qua lần xoay màn hình nên từ khóa tìm kiếm và bộ lọc vẫn giữ nguyên.
 
-Tìm kiếm và lọc nằm trong `LearningViewModel`: từ khóa và chủ đề lọc là `MutableStateFlow`, được `combine` với Flow từ repository. Các hàm thuần ở `navigation/WordFilters.kt` làm phần lọc: `lookUpWords(words, query)` cho ô tra từ ở Trang chủ, `filterByTopic(words, topicId)` cho Từ đã lưu. Tìm kiếm không phân biệt hoa thường, dấu cách thừa và dấu tiếng Việt.
+Tìm kiếm và lọc nằm trong `LearningViewModel`: từ khóa và chủ đề lọc là `MutableStateFlow`, được `combine` với Flow từ repository. Các hàm thuần ở `navigation/WordFilters.kt` làm phần lọc: `lookUpWords(index, query)` cho ô tra từ ở Trang chủ, `filterByTopic(words, topicId)` cho Từ đã lưu. Tìm kiếm không phân biệt hoa thường, dấu cách thừa và dấu tiếng Việt. Từ bản 1.0.3, `WordSearchIndex` bỏ dấu sẵn một lần khi đọc từ, và phần tìm, lọc chạy trên `Dispatchers.Default` nên gõ vẫn mượt khi có nhiều từ.
 
 Từ bản 1.0.2, app chỉ có một ô tìm kiếm, đặt ở Trang chủ và tìm trong mọi chủ đề. Mỗi kết quả hiện nghĩa tiếng Việt và nút mở chủ đề của từ đó. Từ khớp hoàn toàn đứng trước, rồi đến từ bắt đầu bằng từ khóa; Trang chủ hiện tối đa 10 kết quả. Ô tìm trong từng chủ đề của bản 1.0.1 đã bỏ. Ô nhập tự giữ chữ đang gõ (`rememberSaveable`) và gửi từng thay đổi cho ViewModel; nếu lấy chữ ngược lại từ `StateFlow` thì gõ nhanh sẽ bị đảo chữ.
 
 ## 5. Luồng dữ liệu
 
-1. Lần mở đầu, Room nạp 3 chủ đề và 30 từ từ `WordStepSeedData`.
+1. Lần mở đầu, Room nạp 3 chủ đề và 30 từ từ `WordStepSeedData`, là nơi đọc `topics.tsv` và `words.tsv` trong `app/src/main/resources/vocabulary/`. Các lần sau, app so nội dung và chỉ ghi dòng mới hoặc dòng đã đổi.
 2. `LearningViewModel` đọc chủ đề, từ và danh sách yêu thích từ `WordStepRepository` dưới dạng `Flow`.
 3. Quiz lấy câu hỏi từ `QuizQuestionFactory` (5 từ khác nhau, mỗi câu 4 nghĩa khác nhau).
 4. Khi nộp bài, `QuizSubmitter` kiểm tra câu trả lời rồi lưu lượt quiz cùng từng câu trả lời vào Room, sau đó mở `result/{topicId}/{attemptId}`.

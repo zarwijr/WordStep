@@ -33,6 +33,12 @@ internal class WordSearchIndex(words: List<Word>) {
     val entries = words.map { Entry(it, normalizeForSearch(it.english), normalizeForSearch(it.vietnamese)) }
 }
 
+/** Entries whose English or Vietnamese text contains [query]. */
+internal fun filterWords(index: WordSearchIndex, query: String): List<WordSearchIndex.Entry> {
+    val needle = normalizeForSearch(query)
+    return index.entries.filter { needle in it.english || needle in it.vietnamese }
+}
+
 /**
  * Quick lookup for the search box on Home: words of every topic that match [query], with an exact
  * match first, then words that start with it, then the rest. A blank query finds nothing.
@@ -40,7 +46,7 @@ internal class WordSearchIndex(words: List<Word>) {
 internal fun lookUpWords(index: WordSearchIndex, query: String): List<Word> {
     val needle = normalizeForSearch(query)
     if (needle.isEmpty()) return emptyList()
-    return index.entries.filter { needle in it.english || needle in it.vietnamese }.sortedBy { entry ->
+    return filterWords(index, query).sortedBy { entry ->
         when {
             entry.english == needle || entry.vietnamese == needle -> 0
             entry.english.startsWith(needle) || entry.vietnamese.startsWith(needle) -> 1
