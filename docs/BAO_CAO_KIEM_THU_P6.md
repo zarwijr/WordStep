@@ -1,6 +1,6 @@
-# Báo cáo kiểm thử bản ghép WordStep (P6 — Cập nhật 18/12/2026)
+# Báo cáo kiểm thử bản ghép WordStep (P6 — Chốt bản 1.0.1 ngày 20/12/2026)
 
-Báo cáo thực hiện đầy đủ theo mẫu [CHECKLIST_KIEM_THU_P6.md](CHECKLIST_KIEM_THU_P6.md) trên nền `main` @ `b094cb1` kèm bản sửa lỗi `L06` (phần P6, commit `6d7fce1`) gộp trực tiếp trong PR #18 — chạy đầy đủ toàn bộ ca A–G, gồm đủ E1–E13 và TalkBack F3, không còn mục `⏭` hay lỗi mở.
+Báo cáo gồm **đợt kiểm thử đầy đủ A–G** theo mẫu [CHECKLIST_KIEM_THU_P6.md](CHECKLIST_KIEM_THU_P6.md) (18/12/2026 trên `main` @ `b094cb1` + fix `L06` @ `6d7fce1`) và **đợt kiểm thử hồi quy chốt bản 1.0.1** (20/12/2026 trên `main` @ `ef6b905`). Toàn bộ ca A–G đạt, **67/67 unit test pass**, Lint **0 lỗi**, **0 lỗi mở (`L01`–`L06` đều đã đóng)**.
 
 ## Thông tin lần thử
 
@@ -111,6 +111,27 @@ Ký hiệu cột **KQ**: ✅ đạt, ❌ lỗi (xem bảng **Theo dõi lỗi** c
 | L01 | Lỗi UI | F1 | Medium_Phone / Android 17 (API 37) | Phát hiện `7a6be50` → kiểm lại `b094cb1` | Mở Flashcard → lật sang mặt sau → xoay ngang và cuộn xuống. | Câu ví dụ và các nút điều khiển hiển thị đủ, không bị cắt. | Đã sửa trên `main` @ `b094cb1`: `ScrollView` cuộn mượt, câu ví dụ và các nút hiển thị đầy đủ. | P1 Huy & P3 Huyền | **Đã sửa ✅** |
 | L02 | Đồng bộ PR | B2/C1 | Code review | Phát hiện `7a6be50` → kiểm lại `b094cb1` | Kiểm tra chữ ký `FlashcardScreen` trên `main`. | Dùng trực tiếp shared `Word` và `word.id` từ P5. | Đã đồng bộ trên `main` @ `b094cb1`, không còn adapter tạm. | P1 Huy & P3 Huyền | **Đã sửa ✅** |
 | L03 | Góp ý nhỏ | C4 | Medium_Phone / Android 17 | Phát hiện `7a6be50` → kiểm lại `b094cb1` | Mở Ôn tập → Từ đã lưu khi rỗng. | Câu hướng dẫn khớp tính năng thực tế (chỉ nhắc Flashcard). | Đã sửa trên `main` @ `b094cb1`: *"Khi học flashcard, bạn có thể bấm Yêu thích để lưu lại những từ cần ôn."* | P5 Chiến | **Đã sửa ✅** |
-| L04 | Góp ý nhỏ | B2 / D1 | Medium_Phone / Android 17 | Phát hiện `7a6be50` → kiểm lại `b094cb1` | 1. Mở Flashcard xem padding ngang thanh tiêu đề. 2. Mở Tiến độ xem 3 thẻ thống kê đầu trang. | Canh lề nhất quán; 3 thẻ thống kê bằng chiều cao. | **Phần 1 đã sửa ✅** (`FlashcardScreen` topBar đã có padding ngang). **Phần 2 còn nhẹ**: 3 thẻ đầu trang `ProgressScreen` có chiều cao `284px` (`Lượt quiz`), `347px` (`Điểm cao nhất` xuống 2 dòng), `263px` (`Từ đã lưu` dùng `headlineMedium`). Không chặn nộp bài. | P5 Chiến (phần 2) | **Sửa 1 phần (nhẹ)** |
+| L04 | Góp ý nhỏ | B2 / D1 | Medium_Phone / Android 17 | Phát hiện `7a6be50` → sửa phần 1 `b094cb1` → sửa phần 2 `05f8231` → kiểm lại `ef6b905` | 1. Mở Flashcard xem padding ngang thanh tiêu đề. 2. Mở Tiến độ xem 3 thẻ thống kê đầu trang. | Canh lề nhất quán; 3 thẻ thống kê bằng chiều cao. | **Cả 2 phần đã sửa ✅**: phần 1 (`FlashcardScreen` topBar) sửa ở `b094cb1`; phần 2 (`ProgressScreen` 3 thẻ thống kê đầu trang) sửa ở `05f8231`. Kiểm lại trên `main` @ `ef6b905` xác nhận cả 3 thẻ `Lượt quiz`, `Điểm cao nhất`, `Từ đã lưu` có chiều cao bằng nhau tuyệt đối (`y=284..631`, cao `347px`). | P5 Chiến / P1 Huy | **Đã sửa ✅** |
 | L05 | Tài liệu | G | Code review | Phát hiện `7a6be50` → kiểm lại `b094cb1` | Kiểm tra `VocabularyCatalogTest.kt` trong `app/src/test/`. | File test tồn tại và pass. | Đã bổ sung `VocabularyCatalogTest.kt` trên `main` @ `b094cb1` và pass 1/1. | P1 Huy & P2 Chương | **Đã sửa ✅** |
-| L06 | Lỗi chức năng | E2 (và E11) | Medium_Phone / Android 17 (API 37) | Phát hiện `b094cb1` → sửa & kiểm lại `6d7fce1` | 1. Cài mới app (chưa cấp `POST_NOTIFICATIONS`). 2. Mở `Cài đặt nhắc học` → bật `Nhắc học mỗi ngày`. 3. Bấm `Don't allow`. | Công tắc giữ tắt, hiện cảnh báo **và nút `Mở cài đặt thông báo`** để mở cài đặt hệ thống cấp lại quyền. | Trên `b094cb1`, `ReminderViewModel.syncPermission` trên `ON_RESUME` ghi đè `needsPermission = settings.enabled && !canNotify` về `false` khiến nút bị ẩn. **Đã sửa tại `6d7fce1`** (gộp vào PR #18) kèm 3 unit test mới trong `ReminderViewModelTest`; kiểm lại E2 & E11 trên Android 17 đạt ✅. | P6 Tuấn Anh | **Đã sửa ✅ (trong PR #18)** |
+| L06 | Lỗi chức năng | E2 (và E11) | Medium_Phone / Android 17 (API 37) | Phát hiện `b094cb1` → sửa `6d7fce1` & bổ sung `1e62a5e` → kiểm lại `ef6b905` | 1. Cài mới app (chưa cấp `POST_NOTIFICATIONS`). 2. Mở `Cài đặt nhắc học` → bật `Nhắc học mỗi ngày`. 3. Bấm `Don't allow`. | Công tắc giữ tắt, hiện cảnh báo **và nút `Mở cài đặt thông báo`** để mở cài đặt hệ thống cấp lại quyền. | Trên `b094cb1`, `ReminderViewModel.syncPermission` trên `ON_RESUME` ghi đè `needsPermission = settings.enabled && !canNotify` về `false` khiến nút bị ẩn. **Đã sửa tại `6d7fce1`** (PR #18) kèm 3 unit test, bổ sung giữ lỗi hẹn lịch tại `1e62a5e` (+1 unit test). Kiểm hồi quy E1, E2, E3, E9, E10, E11 trên `ef6b905` đạt ✅. | P6 Tuấn Anh | **Đã sửa ✅** |
+
+## Đợt kiểm thử hồi quy chốt bản 1.0.1 (`main` @ `ef6b905` — 20/12/2026)
+
+| Mục | Ghi |
+| --- | --- |
+| Ngày, người thử | 20/12/2026, Nghiêm Tuấn Anh (P6) |
+| Bản kiểm thử | `main` @ `ef6b905` (`versionName 1.0.1`, `versionCode 2`, `minSdk 24`, `targetSdk 35`) |
+| Thiết bị / emulator | `Medium_Phone` emulator (`emulator-5554`, Android 17 / API 37, 1080×2400) |
+| Lệnh build & test | `.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --console=plain` |
+| Kết quả build / test / lint | `:app:assembleDebug` ✅ · `:app:testDebugUnitTest` ✅ (**67/67 pass**, 0 fail, 0 skip — gồm P6 **24/24** và 12 test mới cho `WordFiltersTest` / `LearningViewModelTest`) · `:app:lintDebug` ✅ (**0 lỗi**) |
+
+### Hạng mục kiểm tra thực tế trên `emulator-5554` (v1.0.1)
+
+| Hạng mục | Nội dung kiểm tra | KQ | Ghi chú & xác nhận |
+| --- | --- | --- | --- |
+| Tìm kiếm từ (`WordListScreen`, tính năng mới 1.0.1) | Gõ `"tao"` (không dấu), xoay ngang kiểm tra giữ từ khóa, gõ `"xyz"` không khớp, bấm nút xóa `×` | ✅ | `"tao"` lọc đúng `Apple` (`Quả táo`); xoay ngang giữ nguyên từ khóa `"tao"` qua `StateFlow` trong `LearningViewModel`; `"xyz"` hiện `"Không tìm thấy từ phù hợp"`; bấm `×` khôi phục đủ 10 từ |
+| Lọc chủ đề (`SavedWordsScreen`, tính năng mới 1.0.1) | Lưu 2 từ ở 2 chủ đề (`Apple` — `food-drinks`, `Home` — `daily-life`); chọn `Tất cả`, `Đồ ăn và thức uống` (kèm xoay ngang), `Trường học và công việc` | ✅ | `Tất cả` hiện `2 từ` (`Apple`, `Home`); lọc `Đồ ăn và thức uống` chỉ hiện `Apple` và giữ nguyên bộ lọc khi xoay ngang; lọc `Trường học và công việc` hiện thẻ rỗng `"Chưa có từ đã lưu trong chủ đề này"` |
+| Đóng `L04` phần 2 (`ProgressScreen`, commit `05f8231`) | Hoàn thành 1 lượt quiz, mở `Tiến độ`, đo tọa độ 3 thẻ thống kê đầu trang bằng `uiautomator dump` | ✅ | Cả 3 thẻ `Lượt quiz`, `Điểm cao nhất`, `Từ đã lưu` có chiều cao bằng nhau tuyệt đối (`bounds y=[284..631]`, cao `347px` mỗi thẻ) |
+| Hồi quy nhắc học P6 sau `1e62a5e` & `collectAsStateWithLifecycle` (`cdff9a7`) | Chạy lại E1, E2 (từ chối → mở cài đặt cấp quyền → Back tự xóa cảnh báo), E3 (`dumpsys notification`), E9 (`dumpsys alarm` bật/tắt), E10 & E11 (`pm clear` + `Gửi thử thông báo` Allow / Don't allow) | ✅ | E1/E2 hiện đầy đủ cảnh báo + nút `Mở cài đặt thông báo`, cấp quyền xong quay lại tự xóa cảnh báo; E3 hiện thông báo `id=2001` kênh `study_reminder`; E9 bật có `RTC_WAKEUP` `ReminderReceiver`, tắt còn `0` lịch chờ; E10 gửi thử giữ công tắc `Đang tắt` & `0` lịch chờ; E11 không crash, giữ `Đang tắt`, hiện cảnh báo + nút mở cài đặt |
+
+**Kết luận chốt bản (P6 Sign-off):** Bản `main` @ `ef6b905` (**WordStep v1.0.1**) đạt đầy đủ tiêu chí chất lượng của nhóm (**67/67 unit test pass**, Lint **0 lỗi**, **0 lỗi mở**), sẵn sàng đóng gói nộp bài cuối kỳ.
