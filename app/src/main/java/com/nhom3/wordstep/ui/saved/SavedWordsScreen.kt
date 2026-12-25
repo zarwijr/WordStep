@@ -1,11 +1,14 @@
 package com.nhom3.wordstep.ui.saved
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -38,76 +41,95 @@ fun SavedWordsScreen(
     onSelectTopic: (topicId: String?) -> Unit = {},
     totalSavedCount: Int = favoriteWords.size,
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(WordStepSpacing.screen),
         verticalArrangement = Arrangement.spacedBy(WordStepSpacing.regular),
     ) {
-        ScreenHeader(
-            title = "Từ đã lưu",
-            onBack = onBack,
-            counter = if (totalSavedCount > 0) "$totalSavedCount từ" else null,
-        )
+        item(key = "header") {
+            ScreenHeader(
+                title = "Từ đã lưu",
+                onBack = onBack,
+                counter = if (totalSavedCount > 0) "$totalSavedCount từ" else null,
+            )
+        }
 
         if (totalSavedCount > 0 && topics.isNotEmpty()) {
-            TopicFilterRow(topics, selectedTopicId, onSelectTopic)
+            item(key = "filter") { TopicFilterRow(topics, selectedTopicId, onSelectTopic) }
         }
 
         if (totalSavedCount > 0 && favoriteWords.isEmpty()) {
-            WordStepCard {
-                Text("Chưa có từ đã lưu trong chủ đề này", style = MaterialTheme.typography.titleMedium)
-                Text("Chọn \"Tất cả\" để xem mọi từ đã lưu.")
-            }
-        } else if (favoriteWords.isEmpty()) {
-            WordStepCard(emphasized = true) {
-                Text("Chưa có từ nào được lưu", style = MaterialTheme.typography.titleLarge)
-                Text(
-                    "Khi học flashcard, bạn có thể bấm Yêu thích để lưu lại những từ cần ôn.",
-                )
-            }
-            WordStepPrimaryButton(
-                label = "Chọn chủ đề để học",
-                onClick = onExploreTopics,
-            )
-        } else {
-            favoriteWords.forEach { word ->
+            item(key = "empty-topic") {
                 WordStepCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = if (word.icon.isNotBlank()) "${word.icon} ${word.english}" else word.english,
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                        Text(
-                            text = word.vietnamese,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    if (word.exampleSentence.isNotBlank()) {
-                        Text(
-                            text = word.exampleSentence,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(WordStepSpacing.small),
-                    ) {
-                        WordStepSecondaryButton(
-                            label = "Bỏ lưu",
-                            onClick = { onRemoveFavorite(word.id) },
-                        )
-                        WordStepSecondaryButton(
-                            label = "Ôn chủ đề",
-                            onClick = { onOpenTopic(word.topicId) },
-                        )
-                    }
+                    Text("Chưa có từ đã lưu trong chủ đề này", style = MaterialTheme.typography.titleMedium)
+                    Text("Chọn \"Tất cả\" để xem mọi từ đã lưu.")
                 }
             }
+        } else if (favoriteWords.isEmpty()) {
+            item(key = "empty") {
+                WordStepCard(emphasized = true) {
+                    Text("Chưa có từ nào được lưu", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        "Khi học flashcard, bạn có thể bấm Yêu thích để lưu lại những từ cần ôn.",
+                    )
+                }
+            }
+            item(key = "explore") {
+                WordStepPrimaryButton(
+                    label = "Chọn chủ đề để học",
+                    onClick = onExploreTopics,
+                )
+            }
+        } else {
+            // Only the cards on screen are composed, so a long list opens quickly.
+            items(favoriteWords, key = { "word-${it.id}" }) { word ->
+                SavedWordCard(word, onRemoveFavorite, onOpenTopic)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavedWordCard(
+    word: Word,
+    onRemoveFavorite: (wordId: String) -> Unit,
+    onOpenTopic: (topicId: String) -> Unit,
+) {
+    WordStepCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = if (word.icon.isNotBlank()) "${word.icon} ${word.english}" else word.english,
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                text = word.vietnamese,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        if (word.exampleSentence.isNotBlank()) {
+            Text(
+                text = word.exampleSentence,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(WordStepSpacing.small),
+        ) {
+            WordStepSecondaryButton(
+                label = "Bỏ lưu",
+                onClick = { onRemoveFavorite(word.id) },
+            )
+            WordStepSecondaryButton(
+                label = "Ôn chủ đề",
+                onClick = { onOpenTopic(word.topicId) },
+            )
         }
     }
 }

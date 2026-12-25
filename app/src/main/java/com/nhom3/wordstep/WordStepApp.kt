@@ -234,19 +234,17 @@ internal fun WordStepApp() {
             }
             composable("saved") {
                 LearningGate(data, back, learning::retry) {
-                    ContentPage {
-                        SavedWordsScreen(
-                            favoriteWords = data.filteredFavoriteWords,
-                            onRemoveFavorite = { learning.setFavorite(it, false) },
-                            onOpenTopic = openWords,
-                            onBack = back,
-                            onExploreTopics = openTopics,
-                            topics = data.topics,
-                            selectedTopicId = data.savedTopicFilter,
-                            onSelectTopic = learning::setSavedTopicFilter,
-                            totalSavedCount = data.favoriteWords.size,
-                        )
-                    }
+                    SavedWordsScreen(
+                        favoriteWords = data.filteredFavoriteWords,
+                        onRemoveFavorite = { learning.setFavorite(it, false) },
+                        onOpenTopic = openWords,
+                        onBack = back,
+                        onExploreTopics = openTopics,
+                        topics = data.topics,
+                        selectedTopicId = data.savedTopicFilter,
+                        onSelectTopic = learning::setSavedTopicFilter,
+                        totalSavedCount = data.favoriteWords.size,
+                    )
                 }
             }
             composable("progress") {

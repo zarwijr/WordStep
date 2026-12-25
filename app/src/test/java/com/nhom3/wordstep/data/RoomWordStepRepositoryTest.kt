@@ -24,16 +24,16 @@ import org.junit.Test
 class RoomWordStepRepositoryTest {
 
     @Test
-    fun reseedFrom29WordsTo30Words_preservesQuizHistoryAndAnswers() = runBlocking {
+    fun reseedWithOneMoreWord_preservesQuizHistoryAndAnswers() = runBlocking {
         val dao = InMemoryWordStepDao()
         val favoritesStore = InMemoryFavoritesStore()
         val repository = RoomWordStepRepository(dao, favoritesStore, autoSeedOnInit = false)
 
-        // Seed only 29 words initially to simulate partial catalog before re-seeding.
+        // Leave the last word out to simulate an older version of the app.
         val initialTopics = WordStepSeedData.topics.mapIndexed { index, topic ->
             TopicEntity(topic.id, topic.titleVi, topic.titleEn, topic.icon, index)
         }
-        val initial29Words = WordStepSeedData.words.dropLast(1).mapIndexed { index, word ->
+        val olderWords = WordStepSeedData.words.dropLast(1).mapIndexed { index, word ->
             WordEntity(
                 id = word.id,
                 topicId = word.topicId,
@@ -45,8 +45,8 @@ class RoomWordStepRepositoryTest {
                 sortOrder = index,
             )
         }
-        dao.seedCatalog(initialTopics, initial29Words)
-        assertEquals(29, dao.countWords())
+        dao.seedCatalog(initialTopics, olderWords)
+        assertEquals(WordStepSeedData.words.size - 1, dao.countWords())
 
         val submitResult = repository.submitQuiz(
             QuizSubmission(
@@ -63,10 +63,10 @@ class RoomWordStepRepositoryTest {
         assertTrue(submitResult.isSuccess)
         val attemptId = submitResult.getOrThrow().attemptId
 
-        // Trigger re-seeding (29 -> 30 words); upsertTopics must not delete parent rows or cascade-delete quiz attempts.
+        // Seeding adds the missing word; upsertTopics must not delete parent rows or cascade-delete quiz attempts.
         repository.ensureSeeded()
 
-        assertEquals(30, dao.countWords())
+        assertEquals(WordStepSeedData.words.size, dao.countWords())
         val persistedResult = repository.getQuizAttemptResult(attemptId)
         assertNotNull(persistedResult)
         assertEquals(3, persistedResult!!.correctCount)
@@ -76,6 +76,23 @@ class RoomWordStepRepositoryTest {
         assertEquals(5, persistedAnswers.size)
         assertEquals("opt-2", persistedAnswers[1].selectedOptionId)
         assertEquals(false, persistedAnswers[1].isCorrect)
+    }
+
+    @Test
+    fun correctedMeaning_reachesAnInstalledApp_andKeepsSavedWords() = runBlocking {
+        val dao = InMemoryWordStepDao()
+        val firstRun = RoomWordStepRepository(dao, InMemoryFavoritesStore(), autoSeedOnInit = false)
+        firstRun.ensureSeeded()
+        val apple = dao.getWordsByIds(listOf("food-drinks-apple")).single()
+        dao.upsertWords(listOf(apple.copy(vietnamese = "Old meaning")))
+
+        // Same number of words, one of them out of date.
+        val favorites = InMemoryFavoritesStore().apply { setFavorite("food-drinks-apple", true) }
+        val updated = RoomWordStepRepository(dao, favorites, autoSeedOnInit = false)
+        updated.ensureSeeded()
+
+        assertEquals("Quả táo", updated.observeFavoriteWords().first().single().vietnamese)
+        assertEquals(WordStepSeedData.words, updated.observeWords().first())
     }
 
     @Test
